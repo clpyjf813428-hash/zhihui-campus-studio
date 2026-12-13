@@ -204,9 +204,9 @@ def _generate_deterministic_scenes(
             "画面节奏舒展，暖金光点在校园与群像意象之间串联成网。",
         ),
         (
-            "第五幕 · 数智赋能",
+            "第五幕 · 数智新译",
             "传统匠心与人工智能双向奔赴",
-            f"借助人工智能与数字创意工具，高校学子将“{short_topic}”转化为可感可知、破圈传播的精品微视频。",
+            f"借助人工智能与数字创意工具，高校学子将“{short_topic}”转化为可感可知、便于校园传播的精品微视频。",
             "东方美学框架与几何数智星轨同屏共振，层次丰富明朗。",
         ),
         (
@@ -434,7 +434,7 @@ async def run_storyboard_pipeline(
             )
             used_live_llm = True
         except Exception as exc:  # noqa: BLE001
-            fallback_note = f"实时大模型接口响应异常（{type(exc).__name__}），已无缝降级至零密钥本地确定性演练引擎。"
+            fallback_note = f"实时大模型接口响应异常（{type(exc).__name__}），已自动切换至零密钥本地确定性演练引擎。"
             title, subtitle, category, raw_scenes = _generate_deterministic_scenes(
                 safe_topic, req.style, req.scene_count
             )

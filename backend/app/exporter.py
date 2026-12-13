@@ -48,8 +48,8 @@ except ImportError:  # pragma: no cover
 
 
 FONT_CANDIDATES_BOLD = [
-    r"C:\Windows\Fonts\msyhbd.ttc",
     r"C:\Windows\Fonts\NotoSansSC-VF.ttf",
+    r"C:\Windows\Fonts\msyhbd.ttc",
     r"C:\Windows\Fonts\simhei.ttf",
     r"C:\Windows\Fonts\msyh.ttc",
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
@@ -59,27 +59,51 @@ FONT_CANDIDATES_BOLD = [
 FONT_CANDIDATES_SERIF = [
     r"C:\Windows\Fonts\NotoSerifSC-VF.ttf",
     r"C:\Windows\Fonts\msyhbd.ttc",
-    r"C:\Windows\Fonts\simsun.ttc",
     r"C:\Windows\Fonts\simhei.ttf",
+    r"C:\Windows\Fonts\simsun.ttc",
     "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc",
 ]
 
 FONT_CANDIDATES_REGULAR = [
-    r"C:\Windows\Fonts\msyh.ttc",
     r"C:\Windows\Fonts\NotoSansSC-VF.ttf",
+    r"C:\Windows\Fonts\msyh.ttc",
     r"C:\Windows\Fonts\simhei.ttf",
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
 ]
 
+FONT_CANDIDATES_MONO = [
+    r"C:\Windows\Fonts\consolab.ttf",
+    r"C:\Windows\Fonts\consola.ttf",
+    r"C:\Windows\Fonts\msyhbd.ttc",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf",
+]
 
-def _load_font(candidates: List[str], size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+
+def _load_font(
+    candidates: List[str],
+    size: int,
+    weight: Optional[int] = None,
+) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
     for path in candidates:
         if Path(path).is_file():
             try:
-                return ImageFont.truetype(path, size=size)
+                font = ImageFont.truetype(path, size=size)
+                if weight is not None and hasattr(font, "set_variation_by_axes"):
+                    try:
+                        font.set_variation_by_axes([weight])
+                    except (OSError, ValueError):
+                        pass
+                return font
             except OSError:
                 continue
     return ImageFont.load_default()
+
+
+def format_scene_counter(scene_number: int, total_scenes: int) -> str:
+    """Return calibrated 1-based tabular scene counter such as '01 / 07'."""
+    total = max(1, int(total_scenes))
+    current = max(1, min(int(scene_number), total))
+    return f"{current:02d} / {total:02d}"
 
 
 def _hex_to_rgba(hex_color: str, alpha: int = 255) -> Tuple[int, int, int, int]:
@@ -91,25 +115,57 @@ def _hex_to_rgba(hex_color: str, alpha: int = 255) -> Tuple[int, int, int, int]:
     return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), alpha)
 
 
+KINSOKU_NO_LINE_START = set("。，、；：！？》」』）】”’…·.,;:!?)]}")
+
+
 def _wrap_chinese_text(
     text: str,
     font: ImageFont.FreeTypeFont | ImageFont.ImageFont,
     max_width: int,
     draw: ImageDraw.ImageDraw,
 ) -> List[str]:
-    """Greedy line-wrapper tailored for Chinese & mixed alphanumeric strings."""
+    """Kinsoku-aware Chinese subtitle line-wrapper (prevents orphan punctuation & balances 2-line wraps)."""
+    clean = text.strip()
+    if not clean:
+        return [""]
+    full_bbox = draw.textbbox((0, 0), clean, font=font)
+    if full_bbox[2] - full_bbox[0] <= max_width:
+        return [clean]
+
     lines: List[str] = []
     current = ""
-    for ch in text.strip():
+    for ch in clean:
         candidate = current + ch
         bbox = draw.textbbox((0, 0), candidate, font=font)
         if bbox[2] - bbox[0] <= max_width or not current:
+            current = candidate
+        elif ch in KINSOKU_NO_LINE_START:
+            # Keep hanging punctuation on current line rather than starting next line with orphan '。'
             current = candidate
         else:
             lines.append(current)
             current = ch
     if current:
         lines.append(current)
+
+    # Avoid an awkward trailing 1-3 character stub line by balancing across comma/midpoint
+    if len(lines) == 2 and len(lines[1]) <= 4:
+        mid = len(clean) // 2
+        best_split = mid
+        for offset in range(0, min(10, mid)):
+            for idx in (mid + offset, mid - offset):
+                if 4 < idx < len(clean) - 3 and clean[idx - 1] in "，、；：！？。":
+                    best_split = idx
+                    break
+            else:
+                continue
+            break
+        left_part, right_part = clean[:best_split], clean[best_split:]
+        lb = draw.textbbox((0, 0), left_part, font=font)
+        rb = draw.textbbox((0, 0), right_part, font=font)
+        if (lb[2] - lb[0]) <= max_width and (rb[2] - rb[0]) <= max_width:
+            return [left_part, right_part]
+
     return lines
 
 
@@ -177,21 +233,38 @@ def build_scene_hud_overlay(
     width: int,
     height: int,
     out_png: Path,
-) -> None:
-    """Draw razor-sharp Chinese title, seal badge, subtitle bar, and AI watermark overlay."""
+    scene_number: Optional[int] = None,
+    total_scenes: Optional[int] = None,
+) -> str:
+    """Draw razor-sharp Chinese title, seal badge, subtitle bar, and AI watermark overlay.
+
+    Returns the rendered scene counter string (e.g. '01 / 07') for testability and audit logs.
+    """
     overlay = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
     is_vertical = height > width
     is_light = project.style == "ink-scroll"
 
     p = scene.palette
-    accent_rgba = _hex_to_rgba(p.accent, 235)
-    highlight_rgba = _hex_to_rgba(p.highlight, 240)
-    ink_rgba = _hex_to_rgba(p.ink, 250)
+    accent_rgba = _hex_to_rgba(p.accent, 238)
+    highlight_rgba = _hex_to_rgba(p.highlight, 245)
+    ink_rgba = _hex_to_rgba(p.ink, 252)
+
+    # Resolve accurate 1-based scene_number / total_scenes even if caller omits them or scene.index drifted
+    resolved_total = max(1, total_scenes if total_scenes is not None else len(project.scenes))
+    if scene_number is None:
+        matched = next(
+            (idx for idx, item in enumerate(project.scenes, start=1) if item.id == scene.id),
+            None,
+        )
+        resolved_num = matched if matched is not None else scene.index
+    else:
+        resolved_num = scene_number
+    idx_label = format_scene_counter(resolved_num, resolved_total)
 
     # 1. Top-right visible AI compliance watermark pill (mandatory under 《人工智能生成合成内容标识办法》)
     wm_text = project.compliance.visible_label or VISIBLE_WATERMARK_TEXT
-    wm_font = _load_font(FONT_CANDIDATES_REGULAR, 22 if not is_vertical else 20)
+    wm_font = _load_font(FONT_CANDIDATES_REGULAR, 22 if not is_vertical else 20, weight=500)
     wm_bbox = draw.textbbox((0, 0), wm_text, font=wm_font)
     wm_tw = wm_bbox[2] - wm_bbox[0]
     wm_th = wm_bbox[3] - wm_bbox[1]
@@ -204,12 +277,12 @@ def build_scene_hud_overlay(
     pill_y1 = 36
     pill_y2 = pill_y1 + pill_h
 
-    pill_bg = (16, 20, 28, 178) if not is_light else (28, 26, 23, 185)
+    pill_bg = (16, 20, 28, 186) if not is_light else (28, 26, 23, 192)
     draw.rounded_rectangle(
         (pill_x1, pill_y1, pill_x2, pill_y2),
         radius=pill_h // 2,
         fill=pill_bg,
-        outline=(255, 255, 255, 72),
+        outline=(255, 255, 255, 78),
         width=1,
     )
     dot_cx = pill_x1 + pad_x + 5
@@ -219,12 +292,12 @@ def build_scene_hud_overlay(
         (pill_x1 + pad_x + dot_space, pill_y1 + pad_y - 2),
         wm_text,
         font=wm_font,
-        fill=(248, 246, 240, 242),
+        fill=(248, 246, 240, 246),
     )
 
-    # 2. Top-left Editorial Chapter & Scene Title + Red Seal
-    seal_x, seal_y = 54, 42
-    seal_size = 58
+    # 2. Top-left Signature Cinnabar Square Seal (朱砂方印) + Editorial Chapter & Scene Title
+    seal_x, seal_y = 54, 40
+    seal_size = 62
     draw.rounded_rectangle(
         (seal_x, seal_y, seal_x + seal_size, seal_y + seal_size),
         radius=8,
@@ -232,55 +305,76 @@ def build_scene_hud_overlay(
         outline=highlight_rgba,
         width=2,
     )
-    seal_font = _load_font(FONT_CANDIDATES_SERIF, 24)
+    # Embossed inner hairline chop border
+    draw.rounded_rectangle(
+        (seal_x + 4, seal_y + 4, seal_x + seal_size - 4, seal_y + seal_size - 4),
+        radius=5,
+        fill=None,
+        outline=(255, 248, 238, 130),
+        width=1,
+    )
+    seal_font = _load_font(FONT_CANDIDATES_SERIF, 24, weight=700)
     seal_txt = (scene.seal_text or "智绘")[:2]
     sb = draw.textbbox((0, 0), seal_txt, font=seal_font)
     draw.text(
-        (seal_x + (seal_size - (sb[2] - sb[0])) // 2, seal_y + (seal_size - (sb[3] - sb[1])) // 2 - 2),
+        (
+            seal_x + (seal_size - (sb[2] - sb[0])) // 2 - sb[0],
+            seal_y + (seal_size - (sb[3] - sb[1])) // 2 - sb[1],
+        ),
         seal_txt,
         font=seal_font,
         fill=(255, 248, 238, 255),
     )
 
-    ch_font = _load_font(FONT_CANDIDATES_BOLD, 24 if not is_vertical else 22)
-    title_font = _load_font(FONT_CANDIDATES_SERIF, 38 if not is_vertical else 32)
+    ch_font = _load_font(FONT_CANDIDATES_BOLD, 24 if not is_vertical else 22, weight=600)
+    title_font = _load_font(FONT_CANDIDATES_SERIF, 40 if not is_vertical else 32, weight=700)
     tx = seal_x + seal_size + 18
-    # Subtle legibility backdrop behind title
     title_max_w = max(360, pill_x1 - tx - 28) if not is_vertical else width - tx - 48
     ch_text = f"{scene.chapter}  ·  {project.title}"
-    draw.text((tx + 2, seal_y + 2), ch_text, font=ch_font, fill=(0, 0, 0, 90) if not is_light else (255, 250, 240, 140))
+    draw.text(
+        (tx + 2, seal_y + 2),
+        ch_text,
+        font=ch_font,
+        fill=(8, 12, 18, 120) if not is_light else (255, 250, 240, 175),
+    )
     draw.text((tx, seal_y), ch_text, font=ch_font, fill=highlight_rgba if not is_light else accent_rgba)
 
     title_lines = _wrap_chinese_text(scene.title, title_font, title_max_w, draw)[:1]
-    draw.text((tx + 2, seal_y + 34), title_lines[0], font=title_font, fill=(0, 0, 0, 110) if not is_light else (255, 250, 240, 140))
+    draw.text(
+        (tx + 2, seal_y + 34),
+        title_lines[0],
+        font=title_font,
+        fill=(8, 12, 18, 135) if not is_light else (255, 250, 240, 180),
+    )
     draw.text((tx, seal_y + 32), title_lines[0], font=title_font, fill=ink_rgba)
 
-    # 3. Bottom Cinema Subtitle Bar
-    sub_font = _load_font(FONT_CANDIDATES_BOLD, 34 if not is_vertical else 30)
-    margin_x = 120 if not is_vertical else 54
+    # 3. Bottom Cinema Subtitle Bar with accurate tabular scene counter ('01 / 07' .. '07 / 07')
+    sub_font = _load_font(FONT_CANDIDATES_BOLD, 34 if not is_vertical else 30, weight=600)
+    margin_x = 112 if not is_vertical else 52
     bar_w = width - margin_x * 2
-    inner_max_w = bar_w - 72
+    # Reserve clean right-hand zone for the '01 / 07' scene counter so text never collides
+    inner_max_w = bar_w - 210 if not is_vertical else bar_w - 130
     lines = _wrap_chinese_text(scene.narration, sub_font, inner_max_w, draw)
     line_h = 48 if not is_vertical else 44
-    box_h = max(108, len(lines) * line_h + 44)
-    box_y2 = height - (56 if not is_vertical else 110)
+    box_h = max(112, len(lines) * line_h + 44)
+    box_y2 = height - (54 if not is_vertical else 110)
     box_y1 = box_y2 - box_h
 
     draw.rounded_rectangle(
         (margin_x, box_y1, width - margin_x, box_y2),
-        radius=18,
-        fill=(12, 16, 24, 198),
-        outline=(255, 255, 255, 52),
+        radius=16,
+        fill=(13, 17, 23, 212),
+        outline=(255, 255, 255, 58),
         width=2,
     )
     # Left gold/crimson accent bar inside subtitle card
     draw.rounded_rectangle(
-        (margin_x + 16, box_y1 + 18, margin_x + 22, box_y2 - 18),
+        (margin_x + 18, box_y1 + 18, margin_x + 24, box_y2 - 18),
         radius=3,
         fill=highlight_rgba,
     )
 
-    cur_y = box_y1 + (box_h - len(lines) * line_h) // 2 + 2
+    cur_y = box_y1 + (box_h - len(lines) * line_h) // 2 + 1
     for line in lines:
         lb = draw.textbbox((0, 0), line, font=sub_font)
         lw = lb[2] - lb[0]
@@ -288,13 +382,29 @@ def build_scene_hud_overlay(
         draw.text((lx, cur_y), line, font=sub_font, fill=(252, 249, 242, 255))
         cur_y += line_h
 
-    # Scene progress indicator dots at bottom right of subtitle bar
-    total_scenes = max(1, len(project.scenes))
-    meta_font = _load_font(FONT_CANDIDATES_REGULAR, 18)
-    idx_label = f"{scene.index:02d} / {total_scenes:02d}"
-    draw.text((width - margin_x - 82, box_y1 + 12), idx_label, font=meta_font, fill=highlight_rgba)
+    # Tabular-nums scene counter pill at top-right of subtitle bar + subtle progress dots
+    meta_font = _load_font(FONT_CANDIDATES_MONO, 20 if not is_vertical else 18)
+    cb = draw.textbbox((0, 0), idx_label, font=meta_font)
+    cw = cb[2] - cb[0]
+    cx_pos = width - margin_x - cw - 24
+    draw.text((cx_pos, box_y1 + 16), idx_label, font=meta_font, fill=highlight_rgba)
+
+    # Filmstrip scene progress dots right beneath the counter
+    dot_count = min(resolved_total, 10)
+    dot_gap = 10
+    dots_w = dot_count * dot_gap
+    dot_start_x = width - margin_x - dots_w - 22
+    dot_y = box_y2 - 22
+    for d_idx in range(1, dot_count + 1):
+        dx = dot_start_x + (d_idx - 1) * dot_gap
+        is_cur = d_idx == resolved_num
+        is_past = d_idx < resolved_num
+        dot_col = accent_rgba if is_cur else (highlight_rgba if is_past else (255, 255, 255, 72))
+        r = 3.5 if is_cur else 2.5
+        draw.ellipse((dx - r, dot_y - r, dx + r, dot_y + r), fill=dot_col)
 
     overlay.save(out_png, format="PNG")
+    return idx_label
 
 
 def synthesize_pentatonic_wav(
@@ -484,16 +594,25 @@ async def export_project_bundle(
     actual_durations: List[float] = []
     tts_success_count = 0
 
-    for sc in project.scenes:
-        art_png = work_dir / f"scene_{sc.index:02d}_art.png"
-        hud_png = work_dir / f"scene_{sc.index:02d}_hud.png"
-        seg_mp4 = work_dir / f"scene_{sc.index:02d}.mp4"
+    total_scenes = len(project.scenes)
+    for scene_num, sc in enumerate(project.scenes, start=1):
+        art_png = work_dir / f"scene_{scene_num:02d}_art.png"
+        hud_png = work_dir / f"scene_{scene_num:02d}_hud.png"
+        seg_mp4 = work_dir / f"scene_{scene_num:02d}.mp4"
 
         rasterize_scene_artwork(sc, project, art_w, art_h, art_png)
-        build_scene_hud_overlay(sc, project, out_w, out_h, hud_png)
+        build_scene_hud_overlay(
+            sc,
+            project,
+            out_w,
+            out_h,
+            hud_png,
+            scene_number=scene_num,
+            total_scenes=total_scenes,
+        )
 
         # Dual-track audio: try Edge-TTS first, fallback gracefully to pentatonic ambient WAV
-        audio_path = work_dir / f"scene_{sc.index:02d}.mp3"
+        audio_path = work_dir / f"scene_{scene_num:02d}.mp3"
         is_tts = False
         dur = float(sc.duration_sec)
         if req.include_tts:
@@ -505,8 +624,8 @@ async def export_project_bundle(
                 tts_success_count += 1
 
         if not is_tts:
-            audio_path = work_dir / f"scene_{sc.index:02d}.wav"
-            synthesize_pentatonic_wav(dur, sc.index, audio_path)
+            audio_path = work_dir / f"scene_{scene_num:02d}.wav"
+            synthesize_pentatonic_wav(dur, scene_num, audio_path)
 
         await asyncio.to_thread(
             _render_scene_segment,

@@ -27,3 +27,9 @@ Thumbs.db
 renders/
 tmp/
 *.log
+
+# Heavy rendered sample videos & archives (keep out of Git)
+deliverables/samples/*.mp4
+deliverables/samples/*.zip
+deliverables/samples/**/*.mp4
+deliverables/samples/**/*.zip

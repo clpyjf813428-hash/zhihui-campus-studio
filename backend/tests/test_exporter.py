@@ -1,22 +1,110 @@
-"""End-to-end video export and ffprobe verification tests."""
+"""End-to-end video export, scene counter, SVG artistry, and ffprobe verification tests."""
 
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 from pathlib import Path
 
+import resvg_py
 from fastapi.testclient import TestClient
 
 from backend.app.config import RENDERS_DIR
+from backend.app.exporter import (
+    KINSOKU_NO_LINE_START,
+    _load_font,
+    _wrap_chinese_text,
+    build_scene_hud_overlay,
+    format_scene_counter,
+    FONT_CANDIDATES_BOLD,
+)
+from PIL import Image, ImageDraw
 from backend.app.main import app
+from backend.app.presets import PRESETS_BY_ID
+from backend.app.svg_engine import render_scene_svg
 
 client = TestClient(app)
 
 
+def test_scene_counter_format_and_hud_overlay_accuracy(tmp_path: Path) -> None:
+    """Verify every scene renders accurate 1-based '01 / 07' .. '07 / 07' even if scene.index drifted."""
+    assert format_scene_counter(1, 7) == "01 / 07"
+    assert format_scene_counter(7, 7) == "07 / 07"
+    assert format_scene_counter(0, 7) == "01 / 07"
+
+    project = PRESETS_BY_ID["quyuan-history"].model_copy(deep=True)
+    assert len(project.scenes) == 7
+
+    # Deliberately corrupt scene.index to 1 on all scenes to prove HUD resolves true position
+    for sc in project.scenes:
+        sc.index = 1
+
+    labels = []
+    for idx, sc in enumerate(project.scenes, start=1):
+        out_png = tmp_path / f"hud_{idx:02d}.png"
+        label = build_scene_hud_overlay(sc, project, 1920, 1080, out_png)
+        assert out_png.is_file() and out_png.stat().st_size > 15_000
+        labels.append(label)
+
+    assert labels == [
+        "01 / 07",
+        "02 / 07",
+        "03 / 07",
+        "04 / 07",
+        "05 / 07",
+        "06 / 07",
+        "07 / 07",
+    ]
+
+    # Verify Kinsoku Chinese wrapping never leaves orphan punctuation on a new line
+    img = Image.new("RGBA", (1920, 1080), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    sub_font = _load_font(FONT_CANDIDATES_BOLD, 34, weight=600)
+    wrapped = _wrap_chinese_text(project.scenes[0].narration, sub_font, 1486, draw)
+    assert all(line and line[0] not in KINSOKU_NO_LINE_START for line in wrapped)
+
+
+def test_upgraded_svg_artistry_richness_and_resvg_rasterization() -> None:
+    """Verify all 4 flagship presets emit rich multi-layered full-bleed SVG and rasterize cleanly."""
+    for preset_id in ("anti-fraud", "quyuan-history", "qilu-culture", "long-march-90"):
+        project = PRESETS_BY_ID[preset_id]
+        for ratio, (exp_w, exp_h) in (("16:9", (1920, 1080)), ("9:16", (1080, 1920))):
+            scene = project.scenes[0]
+            svg = render_scene_svg(
+                scene=scene,
+                style=project.style,
+                aspect_ratio=ratio,
+                include_chapter_header=False,
+                include_seal=False,
+            )
+            assert f'viewBox="0 0 {exp_w} {exp_h}"' in svg
+            # Multi-layered richness: vignette + gradients + rich geometric primitives (>25 elements)
+            assert 'id="vignette"' in svg
+            primitive_count = (
+                svg.count("<path")
+                + svg.count("<rect")
+                + svg.count("<circle")
+                + svg.count("<polygon")
+                + svg.count("<line")
+                + svg.count("<ellipse")
+            )
+            assert primitive_count >= 25, f"{preset_id} ({ratio}) SVG too sparse: {primitive_count}"
+
+            # Rasterize at full target resolution with resvg_py to confirm valid SVG syntax & speed
+            png_bytes = resvg_py.svg_to_bytes(
+                svg_string=svg,
+                width=exp_w,
+                height=exp_h,
+                skip_system_fonts=False,
+            )
+            assert png_bytes[:8] == b"\x89PNG\r\n\x1a\n"
+            assert len(png_bytes) > 25_000
+
+
 def test_real_1080p_mp4_export_and_ffprobe() -> None:
     preset = client.get("/api/presets/anti-fraud").json()
-    # Keep test brisk with 2 scenes while verifying full 1920x1080 H.264 + AAC + SRT + ZIP pipeline
+    # Keep unit test brisk with 2 scenes while verifying full 1920x1080 H.264 + AAC + SRT + ZIP pipeline
     preset["scenes"] = preset["scenes"][:2]
     for s in preset["scenes"]:
         s["duration_sec"] = 3.0
@@ -36,39 +124,43 @@ def test_real_1080p_mp4_export_and_ffprobe() -> None:
     assert bundle["duration_sec"] >= 5.5
     assert bundle["file_size_bytes"] > 50_000
 
-    mp4_path = RENDERS_DIR / bundle["job_id"] / "video.mp4"
+    job_dir = RENDERS_DIR / bundle["job_id"]
+    mp4_path = job_dir / "video.mp4"
     assert mp4_path.is_file()
 
-    # Probe with ffprobe to assert exact 1920x1080 video stream, AAC audio stream, and compliance metadata
-    probe = subprocess.run(
-        [
-            "ffprobe",
-            "-v",
-            "error",
-            "-show_streams",
-            "-show_format",
-            "-of",
-            "json",
-            str(mp4_path),
-        ],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    info = json.loads(probe.stdout)
-    streams = info["streams"]
-    v_streams = [s for s in streams if s["codec_type"] == "video"]
-    a_streams = [s for s in streams if s["codec_type"] == "audio"]
-    assert len(v_streams) == 1
-    assert len(a_streams) == 1
-    assert v_streams[0]["width"] == 1920
-    assert v_streams[0]["height"] == 1080
-    assert a_streams[0]["codec_name"] == "aac"
-    tags = info["format"].get("tags", {})
-    assert "人工智能生成" in tags.get("comment", "")
+    try:
+        # Probe with ffprobe to assert exact 1920x1080 video stream, AAC audio stream, and compliance metadata
+        probe = subprocess.run(
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-show_streams",
+                "-show_format",
+                "-of",
+                "json",
+                str(mp4_path),
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        info = json.loads(probe.stdout)
+        streams = info["streams"]
+        v_streams = [s for s in streams if s["codec_type"] == "video"]
+        a_streams = [s for s in streams if s["codec_type"] == "audio"]
+        assert len(v_streams) == 1
+        assert len(a_streams) == 1
+        assert v_streams[0]["width"] == 1920
+        assert v_streams[0]["height"] == 1080
+        assert a_streams[0]["codec_name"] == "aac"
+        tags = info["format"].get("tags", {})
+        assert "人工智能生成" in tags.get("comment", "")
 
-    # Verify download endpoints work for video, SRT, report, and ZIP
-    for url_key in ("video_url", "srt_url", "script_url", "report_md_url", "report_html_url", "bundle_zip_url"):
-        dl = client.get(bundle[url_key])
-        assert dl.status_code == 200
-        assert len(dl.content) > 100
+        # Verify download endpoints work for video, SRT, report, and ZIP
+        for url_key in ("video_url", "srt_url", "script_url", "report_md_url", "report_html_url", "bundle_zip_url"):
+            dl = client.get(bundle[url_key])
+            assert dl.status_code == 200
+            assert len(dl.content) > 100
+    finally:
+        shutil.rmtree(job_dir, ignore_errors=True)

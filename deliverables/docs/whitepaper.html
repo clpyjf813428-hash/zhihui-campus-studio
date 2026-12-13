@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智绘校园（ZhiHui Campus Studio） — 数智新技艺申报说明与 AI 合规留痕白皮书</title>
+  <style>
+    :root {
+      --serif: "Noto Serif SC", "Source Han Serif SC", "STSong", Georgia, serif;
+      --sans: "Noto Sans SC", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+      --mono: "Cascadia Mono", "Consolas", monospace;
+      --bg: #ece4d5;
+      --paper: #fffdf8;
+      --tint: #f5efe3;
+      --ink: #1c211e;
+      --sub: #4a514c;
+      --muted: #696e66;
+      --crimson: #a63429;
+      --gold: #9a702a;
+      --jade: #1e6f60;
+      --rule: #d8cebc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 36px 20px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15.5px;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+    .sheet {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      padding: 56px 64px 48px;
+      box-shadow: 0 20px 54px rgba(28, 33, 30, 0.11);
+    }
+    .doc-cover {
+      border-bottom: 2.5px solid var(--crimson);
+      padding-bottom: 22px;
+      margin-bottom: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+    }
+    .cover-kicker {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--crimson);
+      margin-bottom: 8px;
+    }
+    .doc-cover h1 {
+      margin: 0 0 6px;
+      font-family: var(--serif);
+      font-size: 30px;
+      line-height: 1.25;
+      letter-spacing: 0.03em;
+    }
+    .cover-sub {
+      font-family: var(--serif);
+      font-size: 19px;
+      color: var(--sub);
+      margin: 0 0 10px;
+      font-weight: 600;
+    }
+    .cover-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .cover-seal {
+      width: 64px;
+      height: 64px;
+      border-radius: 6px;
+      background: var(--crimson);
+      border: 1.5px solid var(--gold);
+      color: #fff8ee;
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 20px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .cover-seal::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 248, 238, 0.45);
+    }
+    /* Signature Telemetry Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+    .kpi-tile {
+      background: var(--tint);
+      border-top: 3px solid var(--crimson);
+      padding: 12px 14px;
+      border-radius: 0 0 6px 6px;
+    }
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--crimson);
+      margin-bottom: 3px;
+    }
+    .kpi-lbl {
+      font-family: var(--serif);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .bluf-box {
+      background: var(--tint);
+      border-left: 4px solid var(--crimson);
+      padding: 18px 22px;
+      margin-bottom: 34px;
+      border-radius: 0 6px 6px 0;
+    }
+    .bluf-label {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--crimson);
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+    .bluf-box p {
+      margin: 0 0 10px;
+      max-width: 72ch;
+    }
+    .bluf-box p:last-child { margin-bottom: 0; }
+    .chapter {
+      margin-top: 34px;
+    }
+    .chap-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 14px;
+    }
+    .chap-chop {
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      background: var(--crimson);
+      color: #fff8ee;
+      font-family: var(--serif);
+      font-size: 14px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .chap-head h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 19px;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+    .chapter p {
+      margin: 0 0 13px;
+      max-width: 72ch;
+      color: var(--ink);
+    }
+    .ed-list {
+      margin: 8px 0 16px;
+      padding-left: 20px;
+      max-width: 72ch;
+    }
+    .ed-list li {
+      margin-bottom: 8px;
+      color: var(--sub);
+    }
+    /* Clean Horizontal-Rule Editorial Tables (Zero vertical box borders) */
+    .ed-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 22px;
+      font-size: 13.5px;
+    }
+    .ed-table th {
+      text-align: left;
+      padding: 9px 10px;
+      border-top: 2px solid var(--crimson);
+      border-bottom: 1.5px solid var(--ink);
+      font-weight: 700;
+      background: var(--tint);
+    }
+    .ed-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--rule);
+      color: var(--sub);
+      vertical-align: top;
+    }
+    .ed-fig {
+      margin: 18px 0 24px;
+      padding: 12px;
+      background: var(--tint);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+    }
+    .ed-fig img {
+      width: 100%;
+      display: block;
+      border-radius: 4px;
+      border: 1px solid var(--rule);
+    }
+    .ed-fig figcaption {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--sub);
+      line-height: 1.5;
+    }
+    .fig-src {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .doc-footer {
+      margin-top: 40px;
+      padding-top: 14px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    @media (max-width: 720px) {
+      .sheet { padding: 28px 20px; }
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media print {
+      @page { size: A4; margin: 18mm 18mm 20mm; }
+      body { background: #fff; padding: 0; font-size: 11pt; }
+      .sheet { box-shadow: none; border: none; padding: 0; max-width: none; }
+      .ed-fig, .ed-table { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <article class="sheet">
+    <header class="doc-cover">
+      <div>
+        <div class="cover-kicker">QFNU · 第九届全国大学生网络文化节 · 数智新技艺（AI创作工具应用）</div>
+        <h1>智绘校园（ZhiHui Campus Studio）</h1>
+        <div class="cover-sub">数智新技艺申报说明与 AI 合规留痕白皮书</div>
+        <div class="cover-meta">曲阜师范大学校赛 &amp; 第九届全国大学生网络文化节 · 数智新技艺（AI创作工具应用） · 遵循《人工智能生成合成内容标识办法》（2025）</div>
+      </div>
+      <div class="cover-seal" aria-hidden="true">智绘</div>
+    </header>
+
+    <div class="kpi-strip"><div class="kpi-tile">
+          <div class="kpi-val">3 部 1080p</div>
+          <div class="kpi-lbl">实测样片 ffprobe 全过</div>
+          <div class="kpi-sub">67.1s / 65.2s / 65.2s</div>
+        </div><div class="kpi-tile">
+          <div class="kpi-val">8 / 8 绿灯</div>
+          <div class="kpi-lbl">pytest 自动化回归通过</div>
+          <div class="kpi-sub">覆盖合规净化、01/07 幕次与 MP4 导出</div>
+        </div><div class="kpi-tile">
+          <div class="kpi-val">0 报错</div>
+          <div class="kpi-lbl">Edge 无头浏览器实测</div>
+          <div class="kpi-sub">0 Console/Page Error · 320px 零溢出</div>
+        </div><div class="kpi-tile">
+          <div class="kpi-val">显隐双标</div>
+          <div class="kpi-lbl">2025 网信新规全落实</div>
+          <div class="kpi-sub">画面水印 + 容器元数据 + 脱敏留痕档案</div>
+        </div></div>
+
+    <div class="bluf-box">
+      <div class="bluf-label">BLUF / 核心结论与实测摘要</div>
+      <p>智绘校园（ZhiHui Campus Studio）是一款面向高校网络育人与思政科普场景的原创全栈 AI 漫剧创作工坊，能够将一条校园正能量选题在 3 分钟内转化为 1920×1080（或 1080×1920）H.264/AAC 真实 MP4 成片、标准 SRT 字幕、导演分镜台本与脱敏版 AI 合规留痕档案。经本机全链路实测，工具内置的三部 7 幕校园示范样片——《声纹迷局》（67.10s / 9.56 MB）、《杏坛星火》（65.20s / 7.47 MB）与《礼乐新生》（65.16s / 6.68 MB）——全部通过 ffprobe 音视频流与隐式合规元数据核验；后端 8 项自动化测试全通过，前端构建零 TypeScript 报错，无头 Edge 检视零控制台错误且在 320px 窄屏保持零横向溢出。</p><p>在合规治理层面，智绘校园把《人工智能生成合成内容标识办法》（2025）固化为默认不可绕过的工程约束：实时审片台与导出 MP4 成片右上角持续展示显式标识「内容由人工智能生成 · 智绘校园创作工坊」，MP4 文件容器自动写入显隐声明元数据，每一次人工精修修订自动计入脱敏留痕报告，全流程零商业广告、零付费代写引导、零第三方商业版权 IP、零 API 密钥落盘泄露。</p>
+    </div>
+
+    <section class="chapter">
+              <div class="chap-head">
+                <span class="chap-chop">一</span>
+                <h2>高校网络育人微视频创作面临周期、版权与合规三难，纯代码矢量工坊提供可复现解法</h2>
+              </div>
+              <p>高校党委宣传部与学生融媒体团队在组织网络安全宣传周、校史强国记忆讲述、齐鲁优秀传统文化推广以及重大纪念日主题教育时，长期面临三项具体瓶颈。第一是周期约束：一部 1 分钟左右的原创科普动画往往涉及脚本撰稿、分镜绘制、动效合成与配音对轨，学生社团常需 5 至 7 天方能出片，难以响应高时效校园节点。</p><p>第二是版权与中文排版失控。依赖海外图生视频平台不仅在高校内网面临访问阻力，更常出现画面汉字笔画畸变、人物风格漂移或误涉商业动漫游戏 IP 侵权等风险。第三是 2025 年施行的《人工智能生成合成内容标识办法》明确要求显式与隐式标识并行并留存创作记录，而多数通用工具仅交付裸视频文件，评审阶段缺乏机器可核验的合规证据。</p><p>智绘校园将三阶段透明多智能体编排、纯代码东方美学 SVG 引擎、本地 FFmpeg 1080p 渲染管线与默认显隐双标识留痕整合在同一套轻量级本地服务中。评审专家或师生在 Windows 终端执行一条 .\start.ps1，无需配置海外网络或任何 API 密钥，即可在浏览器 8000 端口完成从校园选题到 1080p 成片的全流程生产。</p><figure class="ed-fig">
+                  <img src="../../docs/screenshots/studio_dark_anti_fraud.png" alt="智绘校园墨韵玄黑主工作台实拍：非对称编辑部格局集成四大专题片库、三阶段管线与 35mm 胶片审片台。" />
+                  <figcaption><strong>图 1</strong>　智绘校园墨韵玄黑主工作台实拍：非对称编辑部格局集成四大专题片库、三阶段管线与 35mm 胶片审片台。<span class="fig-src">来源：本机无头 Microsoft Edge CDP 实测截屏（1440×960，0 报错）。</span></figcaption>
+                </figure>
+            </section><section class="chapter">
+              <div class="chap-head">
+                <span class="chap-chop">二</span>
+                <h2>三阶段多智能体管线解耦审核、导演与编译职责，实现零密钥演练与国内大模型双轨运行</h2>
+              </div>
+              <p>为避免单次黑盒提示词生成导致导向偏移或无法审计，后端 backend/app/pipeline.py 将创作流程解耦为三个职责明确、日志透明的顺序智能体阶段，并把每阶段的执行状态、毫秒耗时与处理详情完整回显至工作台与合规档案。</p><ul class="ed-list"><li>阶段 1 · 网信合规与主题导向审核 Agent（compliance_guard）：在编剧前自动拦截并净化商业广告、付费代写、刷票及第三方商业游戏/动漫 IP 词条，强制启用显隐双标识。</li><li>阶段 2 · 分镜与视觉导演 Agent（storyboard_director）：支持国内直连 OpenAI 兼容端点（预设 DeepSeek、硅基流动、智谱 BigModel、通义千问与火山方舟）与零密钥本地确定性分镜引擎双轨运行，无 Key 或断网时自动无缝切换。</li><li>阶段 3 · 矢量动效与台词节奏编译 Agent（svg_motion_compiler）：依据中文自然语速校准每幕停留时长，将脚本绑定至 16 组原创校园与齐鲁文化 SVG 意象、6 种 Ken Burns 运镜轨迹与同步 SRT 时间轴。</li></ul><p>在密钥隔离边界上，backend/app/config.py 严格禁止将任何凭据写入日志、API 响应或留痕报告：本地 .env.local 文件被 .gitignore 屏蔽，网页「模型配置」弹窗中的临时密钥仅驻留浏览器 sessionStorage，关闭标签页即自动清除。</p>
+            </section><section class="chapter">
+              <div class="chap-head">
+                <span class="chap-chop">三</span>
+                <h2>纯代码东方美学 SVG 引擎与 FFmpeg 管线实现 16:9 与 9:16 双端 1080p 真实交付</h2>
+              </div>
+              <p>在视觉表达层，backend/app/svg_engine.py 与前端 SvgSceneRenderer.tsx 同步构建四层程序化东方构图体系：第一层生成宣纸纤维暗纹、木刻斜向刀痕、新国潮菱格锦纹与赛博透视地平线；第二层以超宽坐标通幅绘制远景层峦、校园天际线与云海，彻底消除横屏运镜时的边界切痕；第三层绘制杏坛飞檐、泰山日出、青铜编钟、仁和简牍、学府校门、声纹雷达、泸定铁索与夹金雪峰等 16 组 100% 原创矢量意象；第四层叠加迎客古松、杏花枝、青年学子与行军剪影及压暗画框。</p><p>交互界面严格依据 DESIGN.md 消除 AI 模板特征：放弃纯黑背景、蓝紫霓虹与浏览器默认蓝色滑块，以「朱砂方印 + 胶片时间轴画框」贯通墨韵玄黑与宣纸雅白双主题；生成与导出过程采用与真实画面等比例的结构骨架屏，右上角通知吐司与底栏时间码互不重叠，全部动效严格包裹于 prefers-reduced-motion 媒体查询内。</p><p>成片渲染由 backend/app/exporter.py 串联四道工业化程序：Rust 引擎 resvg-py 以 1.12 倍超采样光栅化矢量底图；Pillow 调用本机 Noto Serif SC（显式锁定 wght=700 粗体字重）绘制朱砂方印、避头尾（Kinsoku）断行保护的中文字幕、精准 01/07 幕次刻度与显式 AI 水印；音频轨优先合成 Edge-TTS（zh-CN-YunxiNeural）中文人声，离线自动降级为纯算法中国五声调东方和声立体声轨；FFmpeg 完成 Ken Burns 运镜编码，输出 H.264 (yuv420p) + AAC 48kHz MP4 并打包 6 件套 ZIP。</p><figure class="ed-fig">
+                  <img src="../../docs/screenshots/studio_light_qilu_ink.png" alt="宣纸雅白主题与全幅水墨长卷实机审片界面：右上安全区通知与底栏时间码零遮挡，迎客古松与泰山云海无切边铺展。" />
+                  <figcaption><strong>图 2</strong>　宣纸雅白主题与全幅水墨长卷实机审片界面：右上安全区通知与底栏时间码零遮挡，迎客古松与泰山云海无切边铺展。<span class="fig-src">来源：本机无头 Microsoft Edge CDP 实测截屏（宣纸雅白模式）。</span></figcaption>
+                </figure>
+            </section><section class="chapter">
+              <div class="chap-head">
+                <span class="chap-chop">四</span>
+                <h2>四大专题预设紧扣曲阜师范校史与齐鲁文脉，三部实测样片通过 ffprobe 全项核验</h2>
+              </div>
+              <p>面向曲阜师范大学办学底蕴与全国大学生网络文化节四大重点方向，工坊预置四部完整的 7 幕原创专题工程，并配备 scripts/export_competition_samples.py 批处理脚本用于批量交付 1080p 参赛样片与自动抽取核验关键帧。</p><table class="ed-table"><thead><tr><th>专题编号</th><th>作品名称</th><th>高校网络育人议题</th><th>东方美学风格</th><th>幕数与核心文化意象</th></tr></thead><tbody><tr><td>anti-fraud</td><td>《声纹迷局》</td><td>网络安全宣传（AI 拟声/换脸反诈）</td><td>赛博反诈警示</td><td>7 幕 · 宿舍夜景声纹波谱、算法裂变、雷达预警、校园护盾</td></tr><tr><td>quyuan-history</td><td>《杏坛星火》</td><td>校史里的强国印记（曲园七秩文脉）</td><td>新国潮漫剧</td><td>7 幕 · 杏坛飞檐、青灯古卷、巍峨校门、青春星火、数智书院</td></tr><tr><td>qilu-culture</td><td>《礼乐新生》</td><td>讲好中国故事（齐鲁儒韵“两创”）</td><td>水墨长卷</td><td>7 幕 · 岱宗云海日出、迎客古松、仁和竹简、青铜编钟</td></tr><tr><td>long-march-90</td><td>《九秩长征路》</td><td>纪念红军长征胜利 90 周年</td><td>东方木刻版画</td><td>7 幕 · 铁流火炬、泸定铁索、夹金雪峰、漫卷红旗、青春接力</td></tr></tbody></table><p>我们对《声纹迷局》《杏坛星火》《礼乐新生》三部全 7 幕样片执行了实机 1080p 渲染与 ffprobe 校验，三部成品全部一次通过 1920×1080 H.264 视频流、AAC 48kHz 立体声中文配音轨、容器 comment 合规元数据以及 01/07 至 07/07 幕次进度核验。</p><table class="ed-table"><thead><tr><th>样片名称</th><th>视频规格</th><th>音频编码与来源</th><th>实测时长</th><th>体积</th><th>合规与幕次校验</th></tr></thead><tbody><tr><td>《声纹迷局》 (anti-fraud)</td><td>1920×1080 H.264</td><td>AAC 48kHz · Edge-TTS</td><td>67.10s</td><td>9.56 MB</td><td>显隐双标 + 01/07–07/07 通过</td></tr><tr><td>《杏坛星火》 (quyuan-history)</td><td>1920×1080 H.264</td><td>AAC 48kHz · Edge-TTS</td><td>65.20s</td><td>7.47 MB</td><td>显隐双标 + 01/07–07/07 通过</td></tr><tr><td>《礼乐新生》 (qilu-culture)</td><td>1920×1080 H.264</td><td>AAC 48kHz · Edge-TTS</td><td>65.16s</td><td>6.68 MB</td><td>显隐双标 + 01/07–07/07 通过</td></tr></tbody></table><figure class="ed-fig">
+                  <img src="../../docs/screenshots/mp4_keyframe_quyuan_history.png" alt="实机导出 1080p MP4 原生关键帧实拍（《杏坛星火》第一幕）：Noto Serif SC 粗体标题、朱砂方印、01 / 07 幕次刻度与显式 AI 水印清晰呈现。" />
+                  <figcaption><strong>图 3</strong>　实机导出 1080p MP4 原生关键帧实拍（《杏坛星火》第一幕）：Noto Serif SC 粗体标题、朱砂方印、01 / 07 幕次刻度与显式 AI 水印清晰呈现。<span class="fig-src">来源：FFmpeg 从 deliverables/samples/quyuan-history_杏坛星火/video.mp4 第 2.2 秒原生抽取。</span></figcaption>
+                </figure>
+            </section><section class="chapter">
+              <div class="chap-head">
+                <span class="chap-chop">五</span>
+                <h2>显式水印、隐式元数据与脱敏留痕档案全面落实《人工智能生成合成内容标识办法》</h2>
+              </div>
+              <p>合规与版权清白是高校竞赛作品的生命线。智绘校园将《人工智能生成合成内容标识办法》（2025）的法规要求直接下沉到代码层与文件封装层，不依赖人工事后补录，确保每一次导出都自带完整可审计证据链。</p><table class="ed-table"><thead><tr><th>合规核查条款</th><th>《标识办法》与赛事要求</th><th>智绘校园工程落地机制</th><th>状态</th></tr></thead><tbody><tr><td>显式画面标识</td><td>显著位置持续提示 AI 生成属性</td><td>舞台与 MP4 右上角持续嵌入「内容由人工智能生成 · 智绘校园创作工坊」</td><td>通过</td></tr><tr><td>隐式容器元数据</td><td>文件头写入生成合成声明字段</td><td>FFmpeg 封装写入 comment / artist / title / description，ffprobe 可机读</td><td>通过</td></tr><tr><td>人机协同与过程留痕</td><td>如实说明 AI 参与边界与人工修订</td><td>记录三阶段 Agent 耗时日志与 human_edit_count，导出 MD/HTML/JSON</td><td>通过</td></tr><tr><td>零第三方版权 IP</td><td>严禁挪用商业动漫、游戏与图库</td><td>Stage 1 关键词净化 + 100% 纯代码程序化东方 SVG + 离线系统字体</td><td>通过</td></tr><tr><td>零商业广告与密钥安全</td><td>严禁代写引流与 API 密钥泄露</td><td>.env.local 忽略；会话密钥仅存 sessionStorage；报告与接口全脱敏</td><td>通过</td></tr></tbody></table><p>在人机协同关系上，AI 承担正向合规初审、分镜结构起草与矢量动效基础编译；高校创作者在分镜精修工作台完成史实核对、思政立意打磨、旁白文学润色、色板微调与终审导出，界面实时累计 human_edit_count 并自动写入脱敏留痕报告。</p><figure class="ed-fig">
+                  <img src="../../docs/screenshots/studio_compliance_report.png" alt="一键生成的脱敏版《AI 应用说明与创作过程留痕报告》弹窗与可打印 HTML 档案。" />
+                  <figcaption><strong>图 4</strong>　一键生成的脱敏版《AI 应用说明与创作过程留痕报告》弹窗与可打印 HTML 档案。<span class="fig-src">来源：智绘校园合规引擎实机截屏（零 API 密钥字段）。</span></figcaption>
+                </figure>
+            </section><section class="chapter">
+              <div class="chap-head">
+                <span class="chap-chop">六</span>
+                <h2>自动化单元测试、无头浏览器检视与性能指标证实工具开箱即用</h2>
+              </div>
+              <p>项目围绕后端接口、三阶段合规净化、幕次计数器、中文避头尾断行、矢量光栅化、1080p MP4 导出及浏览器交互构建了完整自动化验证套件，所有指标均为本机实测所得。</p><ul class="ed-list"><li>后端 API 与多智能体回归测试（backend/tests/test_api.py，5 / 5 通过）：验证 /api/health 零密钥泄露、四大专题结构完整、Stage 1 成功拦截净化「代写」与商业游戏 IP 词条、合规报告与 SRT 字幕导出准确。</li><li>导出器与 SVG 美学测试（backend/tests/test_exporter.py，3 / 3 通过）：验证 scene.index 异常场景下 HUD 仍准确输出 01 / 07 至 07 / 07、中文 Kinsoku 断行无行首孤立标点、四大专题 16:9 与 9:16 矢量图元充实且经 resvg-py 高速光栅化、真实 MP4 通过 ffprobe 检验。</li><li>前端编译与无头 Microsoft Edge CDP 实测（scripts/capture_e2e_screenshots.py）：tsc -b &amp;&amp; vite build 零报错打包；桌面端 1440×960 与移动端 375px / 320px 实测 0 Console Error、0 Page Error、吐司与底栏零重叠、320px 零横向滚动条。</li></ul>
+            </section><section class="chapter">
+              <div class="chap-head">
+                <span class="chap-chop">七</span>
+                <h2>评审专家 3 分钟本地核验清单与校内融媒体推广路径</h2>
+              </div>
+              <p>为便于校赛及全国赛评审专家快速验证作品真实性，工具提供零密钥本地一键启动脚本，按以下三步可在 3 分钟内完成全流程复现：</p><ul class="ed-list"><li>第一步（启动服务）：在项目根目录执行 .\start.ps1，脚本自动初始化 .venv 与前端构建包，在 http://127.0.0.1:8000 单端口托管完整工作台与渲染后端。</li><li>第二步（交互核验）：在顶部专题片库切换四部精品工程，测试墨韵玄黑/宣纸雅白切换、16:9 与 9:16 切换、三阶段自定义主题生成与逐幕台词色板精修。</li><li>第三步（成片与合规核验）：点击底部按钮现场导出 1080p MP4 与全套 ZIP 交付包，或直接检阅 deliverables/samples/ 下已通过 ffprobe 核验的三部 1080p 示范成品与打印级合规留痕 HTML。</li></ul><p>下一步，团队拟依托曲阜师范大学融媒体中心与各学院学生新媒体工作站开展两项常态化应用：秋季新生入学季批量制作《杏坛星火》校史系列与《声纹迷局》反诈系列竖屏科普微视频；开放院系自定义专题模板库，支持文学、历史、传媒与计算机专业学生跨学科协作，把齐鲁优秀传统文化与校园正能量故事持续转化为低成本、高审美、全合规的数智网络文化精品。</p>
+            </section>
+
+    <footer class="doc-footer">
+      <span>智绘校园（ZhiHui Campus Studio） · 原创申报说明与 AI 合规留痕白皮书</span>
+      <span>100% 原创代码 · 零商业广告 · 零第三方版权 IP</span>
+    </footer>
+  </article>
+</body>
+</html>

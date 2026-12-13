@@ -64,7 +64,7 @@ export const LlmConfigModal: React.FC<Props> = ({ open, onClose, onSaved }) => {
             国内直连 OpenAI 兼容模型配置（可选）
           </h2>
           <button type="button" className="btn btn-sm" onClick={onClose}>
-            <X size={14} />
+            <X size={14} strokeWidth={1.75} />
             关闭
           </button>
         </div>

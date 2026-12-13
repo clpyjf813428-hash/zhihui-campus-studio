@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
 import type {
   AspectRatio,
   HealthResponse,
@@ -35,18 +36,32 @@ export function App() {
 
   const [isGenerating, setIsGenerating] = useState(false);
   const [activeStageIndex, setActiveStageIndex] = useState(0);
+  const [generateError, setGenerateError] = useState<string | null>(null);
   const [llmModalOpen, setLlmModalOpen] = useState(false);
   const [complianceOpen, setComplianceOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
 
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
   const showToast = useCallback((msg: string) => {
     setToast(msg);
-    window.setTimeout(() => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
       setToast((cur) => (cur === msg ? null : cur));
+      toastTimerRef.current = null;
     }, 3600);
   }, []);
 
@@ -76,10 +91,10 @@ export function App() {
   }, [refreshHealth]);
 
   const handleSelectPreset = (preset: StoryboardProject) => {
-    // Deep clone so user edits never mutate cached preset template
     setProject(JSON.parse(JSON.stringify(preset)));
     setActiveSceneIndex(0);
-    showToast(`已载入精品专题：${preset.title}`);
+    setGenerateError(null);
+    showToast(`已载入专题：${preset.title}`);
   };
 
   const handleGenerate = async (params: {
@@ -90,24 +105,26 @@ export function App() {
     author_unit: string;
   }) => {
     setIsGenerating(true);
+    setGenerateError(null);
     setActiveStageIndex(0);
 
-    const t1 = window.setTimeout(() => setActiveStageIndex(1), 450);
-    const t2 = window.setTimeout(() => setActiveStageIndex(2), 1150);
+    const t1 = window.setTimeout(() => setActiveStageIndex(1), 420);
+    const t2 = window.setTimeout(() => setActiveStageIndex(2), 1080);
 
     try {
       const generated = await generateStoryboard(params);
       setProject(generated);
       setActiveSceneIndex(0);
       showToast(
-        `多智能体管线已完成：${generated.title}（${generated.scenes.length} 幕）`
+        `多智能体管线已完成：${generated.title}（共 ${generated.scenes.length} 幕）`
       );
     } catch (err) {
-      showToast(
+      const msg =
         err instanceof Error
-          ? `生成失败：${err.message}`
-          : "当前为离线静态模式，请启动后端服务以调用管线"
-      );
+          ? err.message
+          : "当前为离线静态模式，请运行 start.ps1 启动本地服务后再生成自定义分镜。";
+      setGenerateError(msg);
+      showToast(`生成异常：${msg}`);
     } finally {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
@@ -144,7 +161,7 @@ export function App() {
         chapter: `第${nextIndex}幕 · 新篇`,
         title: "青春接力，续写时代华章",
         narration:
-          "在数字时代与人文精神的交汇点，高校学子用原创影像传递清朗向上的青春力量。",
+          "在数字技艺与人文精神的交汇处，高校青年用原创影像讲述清朗向上的校园故事。",
         visual_cue: "主体意象居中明亮呈现，东方光影柔和铺展。",
         motif: base?.motif || "starry-lantern",
         camera_motion: "zoom-in",
@@ -186,7 +203,9 @@ export function App() {
         },
       };
     });
-    setActiveSceneIndex((cur) => Math.max(0, Math.min(cur, project.scenes.length - 2)));
+    setActiveSceneIndex((cur) =>
+      Math.max(0, Math.min(cur, project.scenes.length - 2))
+    );
   };
 
   const handleMoveScene = (idx: number, delta: -1 | 1) => {
@@ -259,6 +278,8 @@ export function App() {
             pipelineLogs={project.pipeline_logs}
             isGenerating={isGenerating}
             activeStageIndex={activeStageIndex}
+            generateError={generateError}
+            onClearError={() => setGenerateError(null)}
             onGenerate={handleGenerate}
             onStyleQuickChange={handleStyleQuickChange}
             onAspectRatioChange={handleAspectRatioChange}
@@ -269,8 +290,12 @@ export function App() {
             <CinemaStage
               project={project}
               activeSceneIndex={activeSceneIndex}
+              isGenerating={isGenerating}
+              activeStageIndex={activeStageIndex}
               onSelectScene={setActiveSceneIndex}
               onAspectRatioChange={handleAspectRatioChange}
+              onLoadDefaultPreset={() => handleSelectPreset(presets[0])}
+              onAddScene={handleAddScene}
             />
 
             <SceneEditor
@@ -297,27 +322,21 @@ export function App() {
           智绘校园（ZhiHui Campus Studio） · 第九届全国大学生网络文化节 · 数智新技艺（AI创作工具应用）
         </span>
         <span>
-          100% 原创纯代码矢量动效 · 零商业广告 · 零第三方版权 IP · 遵循《人工智能生成合成内容标识办法》
+          纯代码原创东方矢量动效 · 零商业广告 · 零第三方版权 IP · 落实《人工智能生成合成内容标识办法》
         </span>
       </footer>
 
       {toast && (
-        <div
-          role="status"
-          style={{
-            position: "fixed",
-            bottom: 22,
-            right: 22,
-            zIndex: 70,
-            padding: "10px 16px",
-            borderRadius: 10,
-            background: "var(--bg-elevated)",
-            border: "1px solid var(--accent-gold)",
-            boxShadow: "0 12px 28px rgba(0,0,0,0.45)",
-            fontSize: 13,
-          }}
-        >
-          {toast}
+        <div role="status" aria-live="polite" className="studio-toast">
+          <span>{toast}</span>
+          <button
+            type="button"
+            className="studio-toast-close"
+            onClick={() => setToast(null)}
+            aria-label="关闭通知"
+          >
+            <X size={14} strokeWidth={1.75} />
+          </button>
         </div>
       )}
 
