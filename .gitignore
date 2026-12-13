@@ -1,0 +1,28 @@
+# Secrets & local env (NEVER commit)
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+secrets/
+
+# Dependencies & builds
+node_modules/
+dist/
+build/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Runtime generated artifacts
+renders/
+tmp/
+*.log
