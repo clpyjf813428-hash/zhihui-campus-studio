@@ -63,6 +63,24 @@ export async function fetchPresets(): Promise<StoryboardProject[]> {
   return data.presets as StoryboardProject[];
 }
 
+async function extractErrorDetail(res: Response, fallback: string): Promise<string> {
+  try {
+    const text = await res.text();
+    if (!text) return fallback;
+    try {
+      const parsed = JSON.parse(text);
+      if (typeof parsed.detail === "string" && parsed.detail.trim()) {
+        return parsed.detail;
+      }
+    } catch {
+      // Plain text error body
+    }
+    return text;
+  } catch {
+    return fallback;
+  }
+}
+
 export async function generateStoryboard(params: {
   topic: string;
   style: VisualStyle;
@@ -77,8 +95,7 @@ export async function generateStoryboard(params: {
     body: JSON.stringify(params),
   });
   if (!res.ok) {
-    const err = await res.text();
-    throw new Error(err || "生成失败");
+    throw new Error(await extractErrorDetail(res, "生成失败"));
   }
   return res.json();
 }
@@ -91,7 +108,11 @@ export async function fetchComplianceReport(
     headers: buildHeaders(),
     body: JSON.stringify(project),
   });
-  if (!res.ok) throw new Error("合规报告生成失败");
+  if (!res.ok) {
+    const err = new Error(await extractErrorDetail(res, "合规报告生成失败")) as Error & { status?: number };
+    err.status = res.status;
+    throw err;
+  }
   return res.json();
 }
 
@@ -126,8 +147,7 @@ export async function exportVideoBundle(params: {
     body: JSON.stringify(params),
   });
   if (!res.ok) {
-    const err = await res.text();
-    throw new Error(err || "视频渲染失败");
+    throw new Error(await extractErrorDetail(res, "视频渲染失败"));
   }
   return res.json();
 }

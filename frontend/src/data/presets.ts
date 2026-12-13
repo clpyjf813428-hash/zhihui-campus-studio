@@ -124,11 +124,23 @@ export const CURATED_PALETTES: Array<{ name: string; palette: ScenePalette }> = 
   },
 ];
 
-export const TOPIC_SUGGESTIONS: string[] = [
-  "大学生如何识破 AI 实时换脸与拟声视频诈骗，守护校园网络安全",
-  "从老校舍青灯到数智实验室，讲述校史里的科教报国与青春接力",
-  "当非遗拓印、齐鲁礼乐遇见人工智能，当代青年讲好中国故事",
-  "纪念红军长征胜利 90 周年：以木刻版画致敬不朽长征精神与新时代青春长征",
+export const TOPIC_SUGGESTIONS: Array<{ label: string; prompt: string }> = [
+  {
+    label: "AI拟声反诈",
+    prompt: "大学生识破奖助学金补录与实验室采购垫付类 AI 实时换脸拟声诈骗，牢记 96110 与校保卫处双重核验",
+  },
+  {
+    label: "曲园西联星火",
+    prompt: "从 1955 年济南初创到 1956 年迁址曲阜，讲述西联教室灯火、犁牛之子品格、中国教师博物馆与乡村支教微课接力",
+  },
+  {
+    label: "泰山礼乐新译",
+    prompt: "以水墨长卷串联泰山日出、鲁壁藏书、《论语》竹简、汉魏碑刻传拓与曲阜楷木雕刻，用代码讲好齐鲁非遗故事",
+  },
+  {
+    label: "长征胜利90载",
+    prompt: "纪念红军长征胜利 90 周年（1934 秋出征至 1936 年 10 月三军会师）：以木刻版画致敬不朽长征精神与青年新征程",
+  },
 ];
 
 // Minimal built-in fallback preset when running pure static frontend without FastAPI backend
@@ -186,7 +198,7 @@ export const STATIC_FALLBACK_PRESETS: StoryboardProject[] = [
         index: 1,
         chapter: "第一幕 · 深夜来电",
         title: "熟悉的声音，陌生的危机",
-        narration: "深夜十一点，手机屏幕亮起“辅导员”的视频来电，熟悉的声音急切催促立刻垫付一笔应急费用。",
+        narration: "深夜十一点，手机弹出“教务老师”视频来电，熟悉的声音急称奖助学金补录或实验室采购需立刻垫付周转。",
         visual_cue: "深蓝夜色中的声纹波谱剧烈跳动，高频红线暗藏失真噪点。",
         motif: "voiceprint-wave",
         camera_motion: "zoom-in",
@@ -225,8 +237,8 @@ export const STATIC_FALLBACK_PRESETS: StoryboardProject[] = [
         id: "af-3",
         index: 3,
         chapter: "第三幕 · 毫秒破绽",
-        title: "细看光影与微表情的裂痕",
-        narration: "仔细观察：当对方转头挥手时，下颌边缘出现像素闪烁，眼神光与房间光源并不一致。",
+        title: "细看下颌伪影与唇音延迟裂痕",
+        narration: "细看破绽：对方转头挥手时下颌边缘出现像素伪影，唇音存在细微延迟，眼神光与宿舍光源并不一致。",
         visual_cue: "警示扫描雷达锁定人脸轮廓与波形失真区间。",
         motif: "cyber-alert",
         camera_motion: "pan-right",

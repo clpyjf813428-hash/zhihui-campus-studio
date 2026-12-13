@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowLeft, ArrowRight, Layers, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Clock, Layers, Plus, Trash2 } from "lucide-react";
 import type {
   CameraMotion,
   SceneMotif,
@@ -22,6 +22,7 @@ interface Props {
   onAddScene: () => void;
   onDeleteScene: (idx: number) => void;
   onMoveScene: (idx: number, delta: -1 | 1) => void;
+  onCalibrateDurations: () => void;
 }
 
 export const SceneEditor: React.FC<Props> = ({
@@ -32,12 +33,26 @@ export const SceneEditor: React.FC<Props> = ({
   onAddScene,
   onDeleteScene,
   onMoveScene,
+  onCalibrateDurations,
 }) => {
   const scenes = project.scenes;
   const safeIdx = Math.min(activeSceneIndex, Math.max(0, scenes.length - 1));
   const scene = scenes[safeIdx];
 
-  if (!scene) return null;
+  if (!scene) {
+    return (
+      <section className="panel-card" aria-label="分镜时间轴与实时精修编辑器">
+        <div className="empty-stage-box">
+          <h3 className="empty-stage-title">尚无可编辑分镜</h3>
+          <p className="empty-stage-desc">添加第一幕分镜后，即可逐幕调整旁白台词、构图意象、运镜节奏与东方色板。</p>
+          <button type="button" className="btn btn-primary btn-sm" onClick={onAddScene}>
+            <Plus size={14} strokeWidth={1.75} />
+            新增首幕分镜
+          </button>
+        </div>
+      </section>
+    );
+  }
 
   const updatePalette = (patch: Partial<ScenePalette>) => {
     onUpdateScene(safeIdx, {
@@ -49,22 +64,32 @@ export const SceneEditor: React.FC<Props> = ({
     <section className="panel-card" aria-label="分镜时间轴与实时精修编辑器">
       <div className="section-head">
         <h2 className="section-title">
-          <Layers size={16} color="var(--accent-gold)" />
+          <Layers size={16} strokeWidth={1.75} color="var(--accent-gold)" />
           分镜脚本与实时精修工作台
-          <span className="tag">
-            已记录人工修订 {project.compliance.human_edit_count} 次
+          <span className="tag tag-mono">
+            人工修订 {project.compliance.human_edit_count} 次
           </span>
         </h2>
 
-        <div style={{ display: "flex", gap: 6 }}>
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={onCalibrateDurations}
+            title="按中文自然播报语速（约 5.8 字/秒 + 1.2s 呼吸停顿）一键校准全片每幕时长"
+          >
+            <Clock size={13} strokeWidth={1.75} />
+            按语速智能校准时长
+          </button>
           <button
             type="button"
             className="btn btn-sm"
             onClick={() => onMoveScene(safeIdx, -1)}
             disabled={safeIdx === 0}
             title="前移一幕"
+            aria-label="前移一幕"
           >
-            <ArrowLeft size={13} />
+            <ArrowLeft size={13} strokeWidth={1.75} />
           </button>
           <button
             type="button"
@@ -72,8 +97,9 @@ export const SceneEditor: React.FC<Props> = ({
             onClick={() => onMoveScene(safeIdx, 1)}
             disabled={safeIdx === scenes.length - 1}
             title="后移一幕"
+            aria-label="后移一幕"
           >
-            <ArrowRight size={13} />
+            <ArrowRight size={13} strokeWidth={1.75} />
           </button>
           <button
             type="button"
@@ -81,7 +107,7 @@ export const SceneEditor: React.FC<Props> = ({
             onClick={onAddScene}
             disabled={scenes.length >= 10}
           >
-            <Plus size={13} />
+            <Plus size={13} strokeWidth={1.75} />
             新增分镜
           </button>
           <button
@@ -90,13 +116,14 @@ export const SceneEditor: React.FC<Props> = ({
             onClick={() => onDeleteScene(safeIdx)}
             disabled={scenes.length <= 2}
             title="删除当前分镜"
+            aria-label="删除当前分镜"
           >
-            <Trash2 size={13} />
+            <Trash2 size={13} strokeWidth={1.75} />
           </button>
         </div>
       </div>
 
-      {/* Horizontal Storyboard Thumbnail Strip */}
+      {/* Horizontal Filmstrip Storyboard Thumbnail Strip */}
       <div className="scene-strip">
         {scenes.map((sc, idx) => (
           <button
@@ -104,6 +131,7 @@ export const SceneEditor: React.FC<Props> = ({
             type="button"
             className={`scene-card-mini ${idx === safeIdx ? "active" : ""}`}
             onClick={() => onSelectScene(idx)}
+            aria-pressed={idx === safeIdx}
           >
             <div className="scene-mini-svg">
               <SvgSceneRenderer
@@ -114,14 +142,17 @@ export const SceneEditor: React.FC<Props> = ({
               />
             </div>
             <div
+              className="tag-mono"
               style={{
                 display: "flex",
                 justifyContent: "space-between",
                 fontSize: 11,
-                color: "var(--accent-gold)",
+                color: idx === safeIdx ? "var(--accent-crimson)" : "var(--accent-gold)",
               }}
             >
-              <span>第 {sc.index} 幕</span>
+              <span>
+                {String(idx + 1).padStart(2, "0")} / {String(scenes.length).padStart(2, "0")}
+              </span>
               <span>{sc.duration_sec.toFixed(1)}s</span>
             </div>
             <div
@@ -171,7 +202,7 @@ export const SceneEditor: React.FC<Props> = ({
         >
           <label className="field-label" htmlFor="scene-narration">
             <span>中文旁白字幕（同步驱动配音与 SRT 时间轴）</span>
-            <span style={{ color: "var(--text-muted)", fontWeight: 400 }}>
+            <span className="tag-mono" style={{ color: "var(--text-muted)", fontWeight: 400 }}>
               {scene.narration.length} 字
             </span>
           </label>
@@ -229,7 +260,7 @@ export const SceneEditor: React.FC<Props> = ({
         <div className="field-group" style={{ marginBottom: 0 }}>
           <label className="field-label" htmlFor="scene-duration">
             <span>镜头停留时长</span>
-            <span style={{ color: "var(--accent-gold)" }}>
+            <span className="tag-mono" style={{ color: "var(--accent-crimson)" }}>
               {scene.duration_sec.toFixed(1)} 秒
             </span>
           </label>
@@ -266,7 +297,7 @@ export const SceneEditor: React.FC<Props> = ({
           </div>
           <div className="field-group" style={{ marginBottom: 0 }}>
             <label className="field-label" htmlFor="scene-seal">
-              篆印落款
+              朱砂篆印
             </label>
             <input
               id="scene-seal"
@@ -285,7 +316,7 @@ export const SceneEditor: React.FC<Props> = ({
           className="field-group"
           style={{ gridColumn: "1 / -1", marginBottom: 0 }}
         >
-          <span className="field-label">快捷东方色板与自定义主色</span>
+          <span className="field-label">东方色板预设与自定义主色</span>
           <div
             style={{
               display: "flex",
@@ -317,7 +348,7 @@ export const SceneEditor: React.FC<Props> = ({
                 </button>
               ))}
             </div>
-            <div style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 11 }}>
+            <div style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 12 }}>
               <label>
                 底色{" "}
                 <input
