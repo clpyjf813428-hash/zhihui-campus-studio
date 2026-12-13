@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   AlertTriangle,
   Archive,
+  CheckCircle2,
   Download,
   FileCode2,
   FileText,
@@ -12,6 +13,7 @@ import {
 } from "lucide-react";
 import type {
   ExportBundleResponse,
+  HealthResponse,
   StoryboardProject,
 } from "../types/studio";
 import {
@@ -25,22 +27,33 @@ import {
 
 interface Props {
   project: StoryboardProject;
+  health: HealthResponse | null;
   backendAvailable: boolean;
+  quickExportSignal?: number;
   onOpenCompliance: () => void;
 }
 
+const EXPORT_PHASES = [
+  "1. 全量合规终审 & SVG 矢量超采样光栅化",
+  "2. Noto Serif SC 粗体标题、避头尾字幕与水印叠加",
+  "3. 音轨合成（Edge-TTS 中文配音 / 离线五声调和声）",
+  "4. FFmpeg 1080p H.264/AAC 封装与 SHA-256 归档",
+];
+
 export const ExportPanel: React.FC<Props> = ({
   project,
+  health,
   backendAvailable,
+  quickExportSignal = 0,
   onOpenCompliance,
 }) => {
   const [includeTts, setIncludeTts] = useState(true);
   const [isExporting, setIsExporting] = useState(false);
+  const [exportPhase, setExportPhase] = useState(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [bundle, setBundle] = useState<ExportBundleResponse | null>(null);
   const [bundleProjectId, setBundleProjectId] = useState<string | null>(null);
 
-  // Clear stale bundle preview if user switches to a different project
   useEffect(() => {
     if (bundleProjectId && bundleProjectId !== project.project_id) {
       setBundle(null);
@@ -49,9 +62,15 @@ export const ExportPanel: React.FC<Props> = ({
     }
   }, [project.project_id, bundleProjectId]);
 
-  const handleRenderMp4 = async () => {
+  const handleRenderMp4 = useCallback(async () => {
+    if (isExporting || !backendAvailable || project.scenes.length === 0) return;
     setIsExporting(true);
     setErrorMsg(null);
+    setExportPhase(0);
+    const t1 = window.setTimeout(() => setExportPhase(1), 1600);
+    const t2 = window.setTimeout(() => setExportPhase(2), 3800);
+    const t3 = window.setTimeout(() => setExportPhase(3), 6800);
+
     try {
       const res = await exportVideoBundle({
         project,
@@ -65,9 +84,20 @@ export const ExportPanel: React.FC<Props> = ({
         err instanceof Error ? err.message : "渲染失败，请确认 FastAPI 后端与 FFmpeg 可用。"
       );
     } finally {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.clearTimeout(t3);
       setIsExporting(false);
     }
-  };
+  }, [isExporting, backendAvailable, project, includeTts]);
+
+  // Allow HeaderBar above-the-fold quick export button to kick off rendering
+  useEffect(() => {
+    if (quickExportSignal > 0 && backendAvailable && !isExporting) {
+      handleRenderMp4();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quickExportSignal]);
 
   const handleQuickSrt = async () => {
     try {
@@ -104,7 +134,11 @@ export const ExportPanel: React.FC<Props> = ({
         `${project.project_id}_AI合规留痕报告.html`,
         "text/html;charset=utf-8"
       );
-    } catch {
+    } catch (err) {
+      if (err instanceof Error && err.message.includes("合规终审未通过")) {
+        setErrorMsg(err.message);
+        return;
+      }
       onOpenCompliance();
     }
   };
@@ -112,6 +146,8 @@ export const ExportPanel: React.FC<Props> = ({
   const resolutionLabel =
     project.aspect_ratio === "16:9" ? "1920×1080 横屏" : "1080×1920 竖屏";
   const totalSec = project.scenes.reduce((acc, s) => acc + s.duration_sec, 0);
+  const ffmpegOk = health?.capabilities.ffmpeg ?? false;
+  const resvgOk = health?.capabilities.resvg ?? false;
 
   return (
     <section className="panel-card" aria-label="成片渲染与多格式交付导出">
@@ -120,7 +156,12 @@ export const ExportPanel: React.FC<Props> = ({
           <Film size={16} strokeWidth={1.75} color="var(--accent-crimson)" />
           成片渲染与多格式交付中心
         </h2>
-        <span className="tag tag-mono">FFmpeg 1080p · H.264 + AAC · 显隐双标识</span>
+        <div className="chip-row">
+          <span className="tag tag-mono">
+            {ffmpegOk && resvgOk ? "FFmpeg + resvg 1080p 就绪" : "H.264 + AAC · GB 45438-2025"}
+          </span>
+          <span className="tag tag-crimson">支持易班优课 / 易班轻应用发布</span>
+        </div>
       </div>
 
       <div
@@ -165,7 +206,7 @@ export const ExportPanel: React.FC<Props> = ({
               checked={includeTts}
               onChange={(e) => setIncludeTts(e.target.checked)}
             />
-            优先合成 Edge-TTS 中文配音（离线自动降级五声调东方和声轨）
+            优先合成 Edge-TTS 中文配音（离线 2 秒熔断切换风格化五声调和声轨）
           </label>
         </div>
 
@@ -195,7 +236,7 @@ export const ExportPanel: React.FC<Props> = ({
         </div>
       )}
 
-      {/* Real-Shape Render Loading Skeleton */}
+      {/* Phased Real-Shape Render Loading Skeleton */}
       {isExporting && (
         <div className="export-skeleton-grid" role="status" aria-live="polite">
           <div
@@ -203,21 +244,31 @@ export const ExportPanel: React.FC<Props> = ({
             style={{
               width: "100%",
               aspectRatio: project.aspect_ratio === "16:9" ? "16 / 9" : "9 / 16",
-              maxHeight: 140,
+              maxHeight: 148,
             }}
           />
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             <div style={{ fontSize: 13, fontWeight: 600 }}>
-              正在执行多幕光栅化、中文字幕烧录与 FFmpeg H.264/AAC 编码...
+              正在执行 1080p 工业渲染管线（{resolutionLabel} · 24fps · {project.scenes.length} 幕 / 约 {totalSec.toFixed(1)}s）
             </div>
-            <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
-              目标规格：{resolutionLabel} · 24fps · 共 {project.scenes.length} 幕（预计总时长 {totalSec.toFixed(1)}s）
-            </div>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <div className="skeleton-block" style={{ width: 112, height: 28 }} />
-              <div className="skeleton-block" style={{ width: 136, height: 28 }} />
-              <div className="skeleton-block" style={{ width: 92, height: 28 }} />
-              <div className="skeleton-block" style={{ width: 118, height: 28 }} />
+            <div className="export-phase-list">
+              {EXPORT_PHASES.map((label, idx) => (
+                <div
+                  key={label}
+                  className={`export-phase-pill ${
+                    idx < exportPhase ? "done" : idx === exportPhase ? "active" : ""
+                  }`}
+                >
+                  {idx < exportPhase && (
+                    <CheckCircle2
+                      size={11}
+                      strokeWidth={2}
+                      style={{ verticalAlign: "-1px", marginRight: 5 }}
+                    />
+                  )}
+                  {label}
+                </div>
+              ))}
             </div>
           </div>
         </div>
@@ -228,7 +279,7 @@ export const ExportPanel: React.FC<Props> = ({
         <div className="inline-error-banner" role="alert">
           <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
             <AlertTriangle size={14} strokeWidth={1.75} color="var(--accent-danger)" />
-            渲染异常：{errorMsg}
+            {errorMsg}
           </span>
           <button
             type="button"
@@ -242,24 +293,24 @@ export const ExportPanel: React.FC<Props> = ({
         </div>
       )}
 
-      {/* Informative Ready/Empty State before first export */}
+      {/* Ready Checklist + Yiban Guidance before first render */}
       {!isExporting && !bundle && !errorMsg && (
         <div className="export-ready-strip">
           <div className="export-ready-item">
             <strong>1080p MP4 视频成片</strong>
-            H.264 yuv420p + AAC 48kHz · 含幕次 01/{String(project.scenes.length).padStart(2, "0")}
+            H.264 + AAC 48kHz · 精准幕次 01/{String(project.scenes.length).padStart(2, "0")} 与 GB 45438 标识
           </div>
           <div className="export-ready-item">
             <strong>SRT 外挂字幕 + 台本</strong>
-            对齐实际音轨时长，可直接导入剪映 / Premiere
+            对齐实际音轨并含 AI 属性尾注，适配剪映 / 易班优课
           </div>
           <div className="export-ready-item">
-            <strong>AI 标识与合规留痕</strong>
-            画面右上水印 + 容器元数据 + 打印级留痕 HTML
+            <strong>SHA-256 留痕档案</strong>
+            导出 ProduceID + 视频哈希校验值 + 打印级 HTML 报告
           </div>
           <div className="export-ready-item">
-            <strong>竞赛 ZIP 打包交付</strong>
-            单次点击归档全部 6 项材料，适配网文节申报提交
+            <strong>易班轻应用 / 竞赛 ZIP</strong>
+            支持 <code>?embed=yiban</code> 嵌入与 6 件套一键归档提交
           </div>
         </div>
       )}

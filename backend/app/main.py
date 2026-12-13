@@ -12,7 +12,11 @@ from fastapi.responses import FileResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from .compliance import generate_compliance_report, generate_storyboard_script_md
+from .compliance import (
+    audit_project_compliance,
+    generate_compliance_report,
+    generate_storyboard_script_md,
+)
 from .config import (
     FRONTEND_DIST_DIR,
     RENDERS_DIR,
@@ -108,6 +112,9 @@ async def create_compliance_report(
     x_llm_api_key: Optional[str] = Header(default=None),
     x_llm_model: Optional[str] = Header(default=None),
 ) -> ComplianceReportResponse:
+    audit = audit_project_compliance(project)
+    if not audit.passed:
+        raise HTTPException(status_code=422, detail=audit.format_error_detail())
     llm_cfg = resolve_llm_config(x_llm_base_url, x_llm_api_key, x_llm_model)
     return generate_compliance_report(project, llm_cfg)
 
@@ -143,6 +150,9 @@ async def export_video_bundle(
     x_llm_api_key: Optional[str] = Header(default=None),
     x_llm_model: Optional[str] = Header(default=None),
 ) -> ExportBundleResponse:
+    audit = audit_project_compliance(req.project)
+    if not audit.passed:
+        raise HTTPException(status_code=422, detail=audit.format_error_detail())
     llm_cfg = resolve_llm_config(x_llm_base_url, x_llm_api_key, x_llm_model)
     try:
         return await export_project_bundle(req, llm_cfg)

@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowLeft, ArrowRight, Layers, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Clock, Layers, Plus, Trash2 } from "lucide-react";
 import type {
   CameraMotion,
   SceneMotif,
@@ -22,6 +22,7 @@ interface Props {
   onAddScene: () => void;
   onDeleteScene: (idx: number) => void;
   onMoveScene: (idx: number, delta: -1 | 1) => void;
+  onCalibrateDurations: () => void;
 }
 
 export const SceneEditor: React.FC<Props> = ({
@@ -32,6 +33,7 @@ export const SceneEditor: React.FC<Props> = ({
   onAddScene,
   onDeleteScene,
   onMoveScene,
+  onCalibrateDurations,
 }) => {
   const scenes = project.scenes;
   const safeIdx = Math.min(activeSceneIndex, Math.max(0, scenes.length - 1));
@@ -70,6 +72,15 @@ export const SceneEditor: React.FC<Props> = ({
         </h2>
 
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={onCalibrateDurations}
+            title="按中文自然播报语速（约 5.8 字/秒 + 1.2s 呼吸停顿）一键校准全片每幕时长"
+          >
+            <Clock size={13} strokeWidth={1.75} />
+            按语速智能校准时长
+          </button>
           <button
             type="button"
             className="btn btn-sm"

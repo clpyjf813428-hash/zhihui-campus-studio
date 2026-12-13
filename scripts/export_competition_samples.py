@@ -20,6 +20,7 @@ import json
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -158,9 +159,11 @@ async def render_all_samples(
             continue
         preset = PRESETS_BY_ID[preset_id].model_copy(deep=True)
         print(f"[EXPORT] Rendering {preset.title} ({preset_id}, {len(preset.scenes)} scenes, 1080p)...")
+        t_start = time.perf_counter()
 
         req = ExportRequest(project=preset, include_tts=include_tts, fps=fps)
         bundle = await export_project_bundle(req, llm_cfg)
+        wall_sec = round(time.perf_counter() - t_start, 2)
 
         src_dir = RENDERS_DIR / bundle.job_id
         dst_dir = output_dir / spec["folder"]
@@ -189,6 +192,10 @@ async def render_all_samples(
         probe["title"] = preset.title
         probe["scene_count"] = len(preset.scenes)
         probe["audio_engine"] = bundle.audio_engine
+        probe["render_wall_sec"] = wall_sec
+        meta_json = json.loads((dst_dir / "compliance_metadata.json").read_text(encoding="utf-8"))
+        probe["video_sha256"] = meta_json.get("video_sha256", "")
+        probe["produce_id"] = meta_json.get("AIGC", {}).get("ProduceID", "")
         probe["bundle_dir"] = str(dst_dir)
         probe["flat_mp4"] = str(flat_mp4)
 

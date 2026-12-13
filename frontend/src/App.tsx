@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
 import type {
   AspectRatio,
@@ -23,6 +23,15 @@ import { ComplianceDrawer } from "./components/ComplianceDrawer";
 import { LlmConfigModal } from "./components/LlmConfigModal";
 
 export function App() {
+  const isYibanEmbed = useMemo(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      return params.get("embed") === "yiban";
+    } catch {
+      return false;
+    }
+  }, []);
+
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [backendAvailable, setBackendAvailable] = useState(false);
@@ -40,7 +49,9 @@ export function App() {
   const [llmModalOpen, setLlmModalOpen] = useState(false);
   const [complianceOpen, setComplianceOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [quickExportSignal, setQuickExportSignal] = useState(0);
   const toastTimerRef = useRef<number | null>(null);
+  const exportSectionRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -151,6 +162,26 @@ export function App() {
     });
   };
 
+  const handleCalibrateDurations = () => {
+    setProject((prev) => {
+      const nextScenes = prev.scenes.map((sc) => {
+        const charCount = sc.narration.replace(/\s+/g, "").length;
+        const rawSec = Math.min(11.5, Math.max(3.0, charCount / 5.8 + 1.2));
+        const snapped = Math.round(rawSec * 2) / 2;
+        return { ...sc, duration_sec: snapped };
+      });
+      return {
+        ...prev,
+        scenes: nextScenes,
+        compliance: {
+          ...prev.compliance,
+          human_edit_count: prev.compliance.human_edit_count + 1,
+        },
+      };
+    });
+    showToast("已按中文自然语速（约 5.8 字/秒）智能校准全部幕次停留时长");
+  };
+
   const handleAddScene = () => {
     setProject((prev) => {
       const base = prev.scenes[prev.scenes.length - 1];
@@ -253,14 +284,26 @@ export function App() {
     }));
   };
 
+  const handleQuickExport = () => {
+    exportSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (backendAvailable) {
+      setQuickExportSignal((c) => c + 1);
+    } else {
+      showToast("当前为静态预览，运行 start.ps1 启动本地服务即可导出 1080p MP4");
+    }
+  };
+
   return (
-    <div className="studio-shell">
+    <div className="studio-shell" data-embed={isYibanEmbed ? "yiban" : undefined}>
       <HeaderBar
         theme={theme}
+        isYibanEmbed={isYibanEmbed}
         onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
         health={health}
+        backendAvailable={backendAvailable}
         onOpenLlmModal={() => setLlmModalOpen(true)}
         onOpenCompliance={() => setComplianceOpen(true)}
+        onQuickExport={handleQuickExport}
       />
 
       <main className="studio-main">
@@ -272,6 +315,9 @@ export function App() {
 
         <div className="workbench-grid">
           <GeneratorPanel
+            projectId={project.project_id}
+            projectTopic={project.topic_prompt}
+            projectSceneCount={project.scenes.length}
             style={project.style}
             aspectRatio={project.aspect_ratio}
             authorUnit={project.author_unit}
@@ -306,23 +352,28 @@ export function App() {
               onAddScene={handleAddScene}
               onDeleteScene={handleDeleteScene}
               onMoveScene={handleMoveScene}
+              onCalibrateDurations={handleCalibrateDurations}
             />
 
-            <ExportPanel
-              project={project}
-              backendAvailable={backendAvailable}
-              onOpenCompliance={() => setComplianceOpen(true)}
-            />
+            <div ref={exportSectionRef} id="export-center">
+              <ExportPanel
+                project={project}
+                health={health}
+                backendAvailable={backendAvailable}
+                quickExportSignal={quickExportSignal}
+                onOpenCompliance={() => setComplianceOpen(true)}
+              />
+            </div>
           </div>
         </div>
       </main>
 
       <footer className="footer-note">
         <span>
-          智绘校园（ZhiHui Campus Studio） · 第九届全国大学生网络文化节 · 数智新技艺（AI创作工具应用）
+          智绘校园（ZhiHui Campus Studio） · 曲阜师范大学校赛 · 第九届全国大学生网络文化节 · 数智新技艺
         </span>
         <span>
-          纯代码原创东方矢量动效 · 零商业广告 · 零第三方版权 IP · 落实《人工智能生成合成内容标识办法》
+          纯代码原创东方矢量动效 · 支持易班轻应用（?embed=yiban） · 落实 GB 45438-2025 与《标识办法》
         </span>
       </footer>
 

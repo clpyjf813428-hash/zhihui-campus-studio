@@ -184,7 +184,7 @@ async def run_studio_e2e() -> dict[str, Any]:
             # 1. Capture Dark Studio — 《声纹迷局》
             await cdp.screenshot(SCREENSHOTS_DIR / "studio_dark_anti_fraud.png")
 
-            # 2. Switch to Light Xuan-paper theme & select 《礼乐新生》 (triggers safe-zone toast!)
+            # 2. Switch to Light Xuan-paper theme & select 《礼乐新生》 (triggers top-center safe-zone toast + form sync!)
             await cdp.eval_js(
                 """(() => {
                     const btns = Array.from(document.querySelectorAll('button'));
@@ -196,21 +196,23 @@ async def run_studio_e2e() -> dict[str, Any]:
             )
             await asyncio.sleep(0.7)
 
-            # Verify toast does NOT overlap timecode metadata bar
+            # Verify toast does NOT overlap timecode bar & left GeneratorPanel topic synced to 《礼乐新生》
             overlap_check = await cdp.eval_js(
                 """(() => {
                     const toast = document.querySelector('.studio-toast');
                     const tc = document.querySelector('.timecode');
-                    if (!toast || !tc) return { hasToast: !!toast, hasTimecode: !!tc, overlaps: false };
+                    const ta = document.querySelector('#topic-input');
+                    const synced = !!(ta && ta.value && ta.value.includes('泰山'));
+                    if (!toast || !tc) return { hasToast: !!toast, hasTimecode: !!tc, overlaps: false, topicSynced: synced };
                     const a = toast.getBoundingClientRect();
                     const b = tc.getBoundingClientRect();
                     const overlaps = !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom);
-                    return { hasToast: true, hasTimecode: true, overlaps, toastTop: a.top, timecodeTop: b.top };
+                    return { hasToast: true, hasTimecode: true, overlaps, toastTop: a.top, timecodeTop: b.top, topicSynced: synced };
                 })()"""
             )
             await cdp.screenshot(SCREENSHOTS_DIR / "studio_light_qilu_ink.png")
 
-            # 3. Switch back to Dark, select 《九秩长征路》 & scroll to inspect editor + upgraded woodblock
+            # 3. Switch back to Dark, select 《九秩长征路》 & scroll to inspect editor + upgraded woodblock (with 1934->1936 date!)
             await cdp.eval_js(
                 """(() => {
                     const btns = Array.from(document.querySelectorAll('button'));
@@ -224,16 +226,43 @@ async def run_studio_e2e() -> dict[str, Any]:
             await asyncio.sleep(0.7)
             await cdp.screenshot(SCREENSHOTS_DIR / "studio_woodblock_long_march.png")
 
-            # 4. Open Compliance Report Drawer & capture
+            # 4. Switch to 9:16 vertical mode on 《杏坛星火》 & verify ZERO title/watermark overlap (P0-3!)
             await cdp.eval_js(
                 """(() => {
                     window.scrollTo(0, 0);
                     const btns = Array.from(document.querySelectorAll('button'));
+                    const qyBtn = btns.find(b => b.textContent && b.textContent.includes('杏坛星火'));
+                    if (qyBtn) qyBtn.click();
+                    const vBtn = btns.find(b => b.textContent && b.textContent.trim() === '9:16');
+                    if (vBtn) vBtn.click();
+                })()"""
+            )
+            await asyncio.sleep(0.7)
+            vertical_check = await cdp.eval_js(
+                """(() => {
+                    const badge = document.querySelector('.cinema-ai-badge');
+                    const title = document.querySelector('.cinema-title-overlay');
+                    if (!badge || !title) return { ok: false };
+                    const a = badge.getBoundingClientRect();
+                    const b = title.getBoundingClientRect();
+                    const overlaps = !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom);
+                    return { ok: !overlaps, overlaps, badgeBottom: a.bottom, titleTop: b.top };
+                })()"""
+            )
+            await cdp.screenshot(SCREENSHOTS_DIR / "studio_vertical_9_16.png")
+
+            # Switch back to 16:9 before compliance drawer capture
+            await cdp.eval_js(
+                """(() => {
+                    const btns = Array.from(document.querySelectorAll('button'));
+                    const hBtn = btns.find(b => b.textContent && b.textContent.trim() === '16:9');
+                    if (hBtn) hBtn.click();
                     const compBtn = btns.find(b => b.textContent && b.textContent.includes('AI 合规留痕报告'));
                     if (compBtn) compBtn.click();
                 })()"""
             )
-            await asyncio.sleep(0.9)
+            await asyncio.sleep(1.0)
+            compliance_iframe_ok = await cdp.eval_js("Boolean(document.querySelector('iframe.compliance-iframe'))")
             await cdp.screenshot(SCREENSHOTS_DIR / "studio_compliance_report.png")
 
             # Close drawer & check mobile 320px and 375px zero horizontal overflow
@@ -258,16 +287,30 @@ async def run_studio_e2e() -> dict[str, Any]:
                     "zero_horizontal_scroll": dims["scrollWidth"] <= dims["innerWidth"] + 1,
                 }
 
+            # Verify Yiban Light-App embed mode (?embed=yiban) loads cleanly with 0 errors
+            await cdp.set_viewport(1280, 820, scale=1.0)
+            await cdp.navigate(f"{base_url}/?embed=yiban", wait_sec=1.2)
+            yiban_embed_active = await cdp.eval_js(
+                "document.querySelector('.studio-shell')?.getAttribute('data-embed') === 'yiban'"
+            )
+
             result = {
                 "console_errors": cdp.console_errors,
                 "page_errors": cdp.page_errors,
                 "toast_overlap_check": overlap_check,
+                "vertical_9_16_check": vertical_check,
+                "compliance_html_preview": compliance_iframe_ok,
+                "yiban_embed_active": yiban_embed_active,
                 "mobile_checks": mobile_checks,
             }
             print(json.dumps(result, ensure_ascii=False, indent=2))
             assert len(cdp.console_errors) == 0, f"Console errors: {cdp.console_errors}"
             assert len(cdp.page_errors) == 0, f"Page errors: {cdp.page_errors}"
             assert not overlap_check.get("overlaps"), f"Toast overlapped timecode: {overlap_check}"
+            assert overlap_check.get("topicSynced"), f"GeneratorPanel topic did not sync: {overlap_check}"
+            assert vertical_check.get("ok"), f"9:16 badge/title overlap: {vertical_check}"
+            assert compliance_iframe_ok, "ComplianceDrawer did not default to HTML publication iframe"
+            assert yiban_embed_active, "Yiban ?embed=yiban mode did not activate"
             for k, v in mobile_checks.items():
                 assert v["zero_horizontal_scroll"], f"Horizontal scroll at {k}: {v}"
             return result

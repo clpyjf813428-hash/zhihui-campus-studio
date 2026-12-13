@@ -379,9 +379,9 @@ def _render_motif(scene: StoryboardScene, w: int, h: int) -> str:
     elif m == "campus-shield":
         # Full-bleed horizon campus skyline & trees sheltered by geodesic digital dome
         parts.append(
-            f'<path d="M -1080 285 L -1080 185 L -840 185 L -790 120 L -740 185 L -580 185 '
+            f'<path d="M -1180 285 L -1180 185 L -840 185 L -790 120 L -740 185 L -580 185 '
             f'L -580 140 L -410 140 L -410 185 L 410 185 L 410 135 L 590 135 L 590 185 '
-            f'L 760 185 L 810 118 L 860 185 L 1080 185 L 1080 720 L -1080 720 Z" '
+            f'L 760 185 L 810 118 L 860 185 L 1180 185 L 1180 720 L -1180 720 Z" '
             f'fill="{p.bg_primary}" fill-opacity="0.76" />'
         )
         # Panoramic protective geodesic arc spanning wide campus
@@ -441,8 +441,8 @@ def _render_motif(scene: StoryboardScene, w: int, h: int) -> str:
     elif m == "apricot-altar":
         # Full-bleed Qufu temple courtyard base + distant ancient roof silhouettes
         parts.append(
-            f'<path d="M -1080 210 L -1080 140 L -780 140 L -710 95 L -640 140 L 640 140 '
-            f'L 715 92 L 790 140 L 1080 140 L 1080 720 L -1080 720 Z" '
+            f'<path d="M -1180 210 L -1180 140 L -780 140 L -710 95 L -640 140 L 640 140 '
+            f'L 715 92 L 790 140 L 1180 140 L 1180 720 L -1180 720 Z" '
             f'fill="{p.ink}" fill-opacity="0.16" />'
         )
         # Radiant gilded sunrise halo behind Apricot Altar
@@ -470,7 +470,7 @@ def _render_motif(scene: StoryboardScene, w: int, h: int) -> str:
         # Tiered marble plinth, balustrade, and wide courtyard terrace spanning full frame
         parts.append(f'<rect x="-265" y="164" width="530" height="24" rx="4" fill="{p.ink}" fill-opacity="0.88" />')
         parts.append(f'<rect x="-330" y="188" width="660" height="28" rx="4" fill="{p.ink}" fill-opacity="0.72" />')
-        parts.append(f'<rect x="-1080" y="216" width="2160" height="500" fill="{p.bg_primary}" fill-opacity="0.54" />')
+        parts.append(f'<rect x="-1180" y="216" width="2360" height="500" fill="{p.bg_primary}" fill-opacity="0.54" />')
         # Framing ancient cypress/pine trees on far flanks
         parts.append(_render_pine_silhouette(-760, 224, 1.45, p.ink, 0.56))
         parts.append(_render_pine_silhouette(770, 224, 1.38, p.ink, 0.52))
@@ -491,7 +491,7 @@ def _render_motif(scene: StoryboardScene, w: int, h: int) -> str:
     elif m == "campus-gate":
         # Full-bleed dawn horizon + perspective avenue + side campus buildings
         parts.append(f'<circle cx="0" cy="-70" r="245" fill="{p.highlight}" fill-opacity="0.25" />')
-        parts.append(f'<rect x="-1080" y="185" width="2160" height="535" fill="{p.bg_primary}" fill-opacity="0.62" />')
+        parts.append(f'<rect x="-1180" y="185" width="2360" height="535" fill="{p.bg_primary}" fill-opacity="0.62" />')
         parts.append(f'<polygon points="-105,185 105,185 480,420 -480,420" fill="{p.highlight}" fill-opacity="0.20" />')
         parts.append(f'<line x1="0" y1="185" x2="0" y2="420" stroke="{p.highlight}" stroke-width="2" stroke-dasharray="18 14" stroke-opacity="0.45" />')
         # Grand central ceremonial archway + sweeping side wing gates
@@ -506,7 +506,7 @@ def _render_motif(scene: StoryboardScene, w: int, h: int) -> str:
         # Central grand sunlit portal arch
         parts.append(f'<path d="M -110 186 L -110 22 A 110 110 0 0 1 110 22 L 110 186 Z" fill="{p.highlight}" fill-opacity="0.18" stroke="{p.highlight}" stroke-width="3.5" />')
         # Flanking campus pines & brick wall extending across full frame
-        parts.append(f'<rect x="-1080" y="135" width="700" height="52" fill="{p.ink}" fill-opacity="0.48" />')
+        parts.append(f'<rect x="-1180" y="135" width="700" height="52" fill="{p.ink}" fill-opacity="0.48" />')
         parts.append(f'<rect x="380" y="135" width="700" height="52" fill="{p.ink}" fill-opacity="0.48" />')
         parts.append(_render_pine_silhouette(-620, 186, 1.35, p.ink, 0.72))
         parts.append(_render_pine_silhouette(-790, 188, 1.15, p.ink, 0.54))
@@ -524,13 +524,13 @@ def _render_motif(scene: StoryboardScene, w: int, h: int) -> str:
         # Rich woodcut/heroic landscape + blazing torch + pioneer trail of light (NEVER a bare floating icon!)
         # Full-bleed rugged mountain silhouettes below & around
         parts.append(
-            f'<path d="M -1080 285 L -820 45 L -590 160 L -360 15 L -160 155 L 155 148 '
-            f'L 395 22 L 640 152 L 860 55 L 1080 185 L 1080 720 L -1080 720 Z" '
+            f'<path d="M -1180 285 L -820 45 L -590 160 L -360 15 L -160 155 L 155 148 '
+            f'L 395 22 L 640 152 L 860 55 L 1180 185 L 1180 720 L -1180 720 Z" '
             f'fill="{p.ink}" fill-opacity="0.28" />'
         )
         parts.append(
-            f'<path d="M -1080 325 L -740 145 L -460 225 L -215 110 L 0 205 L 220 115 '
-            f'L 510 218 L 780 132 L 1080 265 L 1080 720 L -1080 720 Z" '
+            f'<path d="M -1180 325 L -740 145 L -460 225 L -215 110 L 0 205 L 220 115 '
+            f'L 510 218 L 780 132 L 1180 265 L 1180 720 L -1180 720 Z" '
             f'fill="{p.bg_primary}" fill-opacity="0.82" />'
         )
         # Radiant sculpted dawn rays behind flame
@@ -572,8 +572,8 @@ def _render_motif(scene: StoryboardScene, w: int, h: int) -> str:
         parts.append(f'<rect x="614" y="10" width="12" height="140" fill="{p.highlight}" />')
         parts.append(f'<path d="M 548 16 L 692 16 L 664 -74 L 576 -74 Z" fill="{p.accent}" fill-opacity="0.88" stroke="{p.highlight}" stroke-width="3" />')
         # Full-bleed wooden scholar desk horizon
-        parts.append(f'<rect x="-1080" y="185" width="2160" height="535" fill="{p.bg_primary}" fill-opacity="0.72" />')
-        parts.append(f'<line x1="-1080" y1="185" x2="1080" y2="185" stroke="{p.highlight}" stroke-width="2.5" stroke-opacity="0.45" />')
+        parts.append(f'<rect x="-1180" y="185" width="2360" height="535" fill="{p.bg_primary}" fill-opacity="0.72" />')
+        parts.append(f'<line x1="-1180" y1="185" x2="1080" y2="185" stroke="{p.highlight}" stroke-width="2.5" stroke-opacity="0.45" />')
         # Stacked classical thread-bound books on left desk
         for bi in range(3):
             by = 148 - bi * 26
@@ -595,8 +595,8 @@ def _render_motif(scene: StoryboardScene, w: int, h: int) -> str:
 
     elif m == "bronze-chimes":
         # Full-bleed ritual music hall floor + flanking lacquered columns & palace lanterns
-        parts.append(f'<rect x="-1080" y="210" width="2160" height="510" fill="{p.bg_primary}" fill-opacity="0.62" />')
-        parts.append(f'<line x1="-1080" y1="210" x2="1080" y2="210" stroke="{p.highlight}" stroke-width="2.2" stroke-opacity="0.42" />')
+        parts.append(f'<rect x="-1180" y="210" width="2360" height="510" fill="{p.bg_primary}" fill-opacity="0.62" />')
+        parts.append(f'<line x1="-1180" y1="210" x2="1080" y2="210" stroke="{p.highlight}" stroke-width="2.2" stroke-opacity="0.42" />')
         for colx in (-790, 750):
             parts.append(f'<rect x="{colx}" y="-380" width="42" height="590" fill="{p.accent}" fill-opacity="0.32" />')
         # Expansive acoustic sound ripples radiating across hall
@@ -625,20 +625,20 @@ def _render_motif(scene: StoryboardScene, w: int, h: int) -> str:
             parts.append(f'<line x1="{bx-22}" y1="{20+bh*0.56:.0f}" x2="{bx+22}" y2="{20+bh*0.56:.0f}" stroke="{p.highlight}" stroke-width="3" />')
 
     elif m == "taishan-sunrise":
-        # Full-bleed panoramic Mount Tai (ZERO cut-off vertical edges: spans -1080..+1080!)
+        # Full-bleed panoramic Mount Tai (ZERO cut-off vertical edges: spans -1180..+1080!)
         # Bold vermilion rising sun + layered halo rings
         parts.append(f'<circle cx="140" cy="-150" r="175" fill="{p.highlight}" fill-opacity="0.22" />')
         parts.append(f'<circle cx="140" cy="-150" r="126" fill="{p.accent}" fill-opacity="0.90" />')
         # Stratum 1: Far misty mountain chain edge-to-edge
         parts.append(
-            f'<path d="M -1080 185 L -840 -10 L -610 85 L -375 -75 L -165 48 L 65 -112 '
-            f'L 285 30 L 540 -78 L 795 36 L 1080 -35 L 1080 720 L -1080 720 Z" '
+            f'<path d="M -1180 185 L -840 -10 L -610 85 L -375 -75 L -165 48 L 65 -112 '
+            f'L 285 30 L 540 -78 L 795 36 L 1180 -35 L 1180 720 L -1180 720 Z" '
             f'fill="{p.ink}" fill-opacity="0.24" />'
         )
         # Stratum 2: Towering central Mount Tai peak + sunlit facet + South Heaven Gate (南天门) silhouette
         parts.append(
-            f'<path d="M -1080 260 L -690 60 L -360 155 L -140 -35 L -10 -205 L 155 -20 '
-            f'L 425 130 L 745 20 L 1080 195 L 1080 720 L -1080 720 Z" '
+            f'<path d="M -1180 260 L -690 60 L -360 155 L -140 -35 L -10 -205 L 155 -20 '
+            f'L 425 130 L 745 20 L 1180 195 L 1180 720 L -1180 720 Z" '
             f'fill="{p.ink}" fill-opacity="0.72" />'
         )
         parts.append(f'<path d="M -10 -205 L 55 -68 L -62 -22 Z" fill="{p.highlight}" fill-opacity="0.54" />')
@@ -647,19 +647,19 @@ def _render_motif(scene: StoryboardScene, w: int, h: int) -> str:
         parts.append(f'<rect x="-30" y="-184" width="40" height="16" fill="{p.ink}" />')
         # Stratum 3: Edge-to-edge flowing golden-rimmed sea of clouds (泰山云海)
         parts.append(
-            f'<path d="M -1080 128 Q -780 62 -460 118 T 140 104 T 740 126 T 1080 102 '
-            f'L 1080 720 L -1080 720 Z" fill="{p.bg_primary}" fill-opacity="0.76" />'
+            f'<path d="M -1180 128 Q -780 62 -460 118 T 140 104 T 740 126 T 1180 102 '
+            f'L 1180 720 L -1180 720 Z" fill="{p.bg_primary}" fill-opacity="0.76" />'
         )
         parts.append(
-            f'<path d="M -1080 165 Q -720 112 -360 154 T 340 144 T 1080 158" '
+            f'<path d="M -1180 165 Q -720 112 -360 154 T 340 144 T 1180 158" '
             f'fill="none" stroke="{p.highlight}" stroke-width="4.2" stroke-opacity="0.68" />'
         )
         parts.append(
-            f'<path d="M -1080 225 Q -620 175 -220 218 T 520 205 T 1080 220 L 1080 720 L -1080 720 Z" '
+            f'<path d="M -1180 225 Q -620 175 -220 218 T 520 205 T 1180 220 L 1180 720 L -1180 720 Z" '
             f'fill="{p.ink}" fill-opacity="0.16" />'
         )
         # Foreground cliff & iconic welcoming pine (迎客松) on left edge
-        parts.append(f'<polygon points="-1080,340 -680,175 -560,340" fill="{p.ink}" fill-opacity="0.86" />')
+        parts.append(f'<polygon points="-1180,340 -680,175 -560,340" fill="{p.ink}" fill-opacity="0.86" />')
         parts.append(_render_pine_silhouette(-710, 190, 1.5, p.ink, 0.90))
         # V-formation of gliding cranes
         for cx0, cy0 in ((-295, -165), (-220, -205), (-355, -120), (-150, -172)):
@@ -695,8 +695,8 @@ def _render_motif(scene: StoryboardScene, w: int, h: int) -> str:
     elif m == "guochao-pavilion":
         # Full-bleed golden cloud base + distant modern university lab towers flanking classical pavilion
         parts.append(
-            f'<path d="M -1080 225 L -880 225 L -880 85 L -720 85 L -720 225 L 710 225 '
-            f'L 710 72 L 875 72 L 875 225 L 1080 225 L 1080 720 L -1080 720 Z" '
+            f'<path d="M -1180 225 L -880 225 L -880 85 L -720 85 L -720 225 L 710 225 '
+            f'L 710 72 L 875 72 L 875 225 L 1180 225 L 1180 720 L -1180 720 Z" '
             f'fill="{p.ink}" fill-opacity="0.18" />'
         )
         # Luminous digital constellation orbits embracing the pavilion
@@ -715,16 +715,16 @@ def _render_motif(scene: StoryboardScene, w: int, h: int) -> str:
         parts.append(f'<rect x="-46" y="108" width="92" height="76" rx="44" fill="{p.highlight}" fill-opacity="0.88" />')
         # Sweeping golden cloud bank edge-to-edge
         parts.append(
-            f'<path d="M -1080 218 Q -720 156 -360 202 T 360 194 T 1080 214 L 1080 720 L -1080 720 Z" '
+            f'<path d="M -1180 218 Q -720 156 -360 202 T 360 194 T 1180 214 L 1180 720 L -1180 720 Z" '
             f'fill="{p.bg_primary}" fill-opacity="0.72" />'
         )
         parts.append(_render_pine_silhouette(-510, 224, 1.25, p.ink, 0.56))
         parts.append(_render_pine_silhouette(525, 224, 1.22, p.ink, 0.56))
 
     elif m == "luding-bridge":
-        # Full-bleed precipitous Dadu River gorge cliffs spanning -1080..+1080
-        parts.append(f'<polygon points="-1080,-360 -420,-245 -320,-185 -268,420 -1080,420" fill="{p.ink}" fill-opacity="0.90" />')
-        parts.append(f'<polygon points="1080,-360 420,-245 320,-185 268,420 1080,420" fill="{p.ink}" fill-opacity="0.90" />')
+        # Full-bleed precipitous Dadu River gorge cliffs spanning -1180..+1080
+        parts.append(f'<polygon points="-1180,-360 -420,-245 -320,-185 -268,420 -1180,420" fill="{p.ink}" fill-opacity="0.90" />')
+        parts.append(f'<polygon points="1080,-360 420,-245 320,-185 268,420 1180,420" fill="{p.ink}" fill-opacity="0.90" />')
         # Carved woodcut shadow facets on cliffs
         parts.append(f'<polygon points="-420,-245 -320,-185 -268,420 -485,420" fill="{p.bg_primary}" fill-opacity="0.52" />')
         parts.append(f'<polygon points="420,-245 320,-185 268,420 485,420" fill="{p.bg_primary}" fill-opacity="0.52" />')
@@ -756,16 +756,16 @@ def _render_motif(scene: StoryboardScene, w: int, h: int) -> str:
             )
 
     elif m == "snowy-ridge":
-        # Full-bleed Jiajinshan woodcut snow peaks spanning -1080..+1080
+        # Full-bleed Jiajinshan woodcut snow peaks spanning -1180..+1080
         parts.append(f'<circle cx="-180" cy="-185" r="115" fill="{p.highlight}" fill-opacity="0.30" />')
         # Distant alpine range edge-to-edge
         parts.append(
-            f'<polygon points="-1080,320 -780,-95 -460,185 -195,-160 85,220 435,-125 760,165 1080,-45 1080,720 -1080,720" '
+            f'<polygon points="-1180,320 -780,-95 -460,185 -195,-160 85,220 435,-125 760,165 1180,-45 1180,720 -1180,720" '
             f'fill="{p.ink}" fill-opacity="0.38" />'
         )
         # Main monumental snow ridge + sharp woodcut shadow facets
-        parts.append(f'<polygon points="-1080,380 -560,260 -195,-145 120,260 -1080,720" fill="{p.ink}" fill-opacity="0.70" />')
-        parts.append(f'<polygon points="-240,340 95,-235 580,340 1080,340 1080,720 -1080,720" fill="{p.ink}" fill-opacity="0.94" />')
+        parts.append(f'<polygon points="-1180,380 -560,260 -195,-145 120,260 -1180,720" fill="{p.ink}" fill-opacity="0.70" />')
+        parts.append(f'<polygon points="-240,340 95,-235 580,340 1180,340 1180,720 -1180,720" fill="{p.ink}" fill-opacity="0.94" />')
         parts.append(f'<polygon points="95,-235 195,340 580,340" fill="{p.bg_primary}" fill-opacity="0.76" />')
         parts.append(f'<polygon points="-195,-145 -110,260 120,260" fill="{p.bg_primary}" fill-opacity="0.60" />')
         # Bold crimson expedition banner planted at summit
@@ -807,8 +807,8 @@ def _render_motif(scene: StoryboardScene, w: int, h: int) -> str:
         parts.append(f'<polygon points="{" ".join(star_pts)}" fill="{p.highlight}" />')
         # Full-bleed layered mountain ridge & gathered silhouettes below
         parts.append(
-            f'<path d="M -1080 285 L -740 120 L -460 205 L -210 108 L 55 190 L 310 92 '
-            f'L 620 175 L 880 112 L 1080 215 L 1080 720 L -1080 720 Z" '
+            f'<path d="M -1180 285 L -740 120 L -460 205 L -210 108 L 55 190 L 310 92 '
+            f'L 620 175 L 880 112 L 1180 215 L 1180 720 L -1180 720 Z" '
             f'fill="{p.ink}" fill-opacity="0.84" />'
         )
         for px, py in ((-460, 212), (-395, 220), (315, 198), (385, 206), (450, 215)):
@@ -840,12 +840,12 @@ def _render_motif(scene: StoryboardScene, w: int, h: int) -> str:
             parts.append("</g>")
         # Full-bleed twilight campus skyline + calm reflective lake
         parts.append(
-            f'<path d="M -1080 235 L -1080 165 L -820 165 L -765 112 L -710 165 L -510 165 '
+            f'<path d="M -1180 235 L -1180 165 L -820 165 L -765 112 L -710 165 L -510 165 '
             f'L -510 132 L -310 132 L -310 165 L -115 165 L -115 120 L 115 120 L 115 165 '
             f'L 320 165 L 320 130 L 520 130 L 520 165 L 725 165 L 778 108 L 832 165 '
-            f'L 1080 165 L 1080 235 Z" fill="{p.ink}" fill-opacity="0.78" />'
+            f'L 1180 165 L 1180 235 Z" fill="{p.ink}" fill-opacity="0.78" />'
         )
-        parts.append(f'<rect x="-1080" y="235" width="2160" height="485" fill="url(#waterReflect)" />')
+        parts.append(f'<rect x="-1180" y="235" width="2360" height="485" fill="url(#waterReflect)" />')
         for ry in (260, 292, 330):
             parts.append(f'<line x1="-420" y1="{ry}" x2="420" y2="{ry}" stroke="{p.highlight}" stroke-width="2" stroke-opacity="0.32" stroke-dasharray="48 26" />')
 

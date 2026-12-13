@@ -196,7 +196,7 @@ const SvgSceneRendererImpl: React.FC<Props> = ({
         return (
           <>
             <path
-              d="M -1080 285 L -1080 185 L -840 185 L -790 120 L -740 185 L -580 185 L -580 140 L -410 140 L -410 185 L 410 185 L 410 135 L 590 135 L 590 185 L 760 185 L 810 118 L 860 185 L 1080 185 L 1080 720 L -1080 720 Z"
+              d="M -1180 285 L -1180 185 L -840 185 L -790 120 L -740 185 L -580 185 L -580 140 L -410 140 L -410 185 L 410 185 L 410 135 L 590 135 L 590 185 L 760 185 L 810 118 L 860 185 L 1180 185 L 1180 720 L -1180 720 Z"
               fill={p.bg_primary}
               fillOpacity="0.76"
             />
@@ -272,7 +272,7 @@ const SvgSceneRendererImpl: React.FC<Props> = ({
         return (
           <>
             <path
-              d="M -1080 210 L -1080 140 L -780 140 L -710 95 L -640 140 L 640 140 L 715 92 L 790 140 L 1080 140 L 1080 720 L -1080 720 Z"
+              d="M -1180 210 L -1180 140 L -780 140 L -710 95 L -640 140 L 640 140 L 715 92 L 790 140 L 1180 140 L 1180 720 L -1180 720 Z"
               fill={p.ink}
               fillOpacity="0.16"
             />
@@ -292,7 +292,7 @@ const SvgSceneRendererImpl: React.FC<Props> = ({
             ))}
             <rect x="-265" y="164" width="530" height="24" rx="4" fill={p.ink} fillOpacity="0.88" />
             <rect x="-330" y="188" width="660" height="28" rx="4" fill={p.ink} fillOpacity="0.72" />
-            <rect x="-1080" y="216" width="2160" height="500" fill={p.bg_primary} fillOpacity="0.54" />
+            <rect x="-1180" y="216" width="2360" height="500" fill={p.bg_primary} fillOpacity="0.54" />
             <PineSilhouette cx={-760} baseY={224} scale={1.45} fill={p.ink} opacity={0.56} />
             <PineSilhouette cx={770} baseY={224} scale={1.38} fill={p.ink} opacity={0.52} />
             <path d="M -980 120 Q -740 10 -530 62 T -230 -18" fill="none" stroke={p.ink} strokeWidth="10" strokeLinecap="round" strokeOpacity="0.82" />
@@ -315,7 +315,7 @@ const SvgSceneRendererImpl: React.FC<Props> = ({
         return (
           <>
             <circle cx="0" cy="-70" r="245" fill={p.highlight} fillOpacity="0.25" />
-            <rect x="-1080" y="185" width="2160" height="535" fill={p.bg_primary} fillOpacity="0.62" />
+            <rect x="-1180" y="185" width="2360" height="535" fill={p.bg_primary} fillOpacity="0.62" />
             <polygon points="-105,185 105,185 480,420 -480,420" fill={p.highlight} fillOpacity="0.2" />
             <line x1="0" y1="185" x2="0" y2="420" stroke={p.highlight} strokeWidth="2" strokeDasharray="18 14" strokeOpacity="0.45" />
             <path d="M -215 -140 Q 0 -192 215 -140 L 252 -102 L -252 -102 Z" fill={p.accent} />
@@ -330,7 +330,7 @@ const SvgSceneRendererImpl: React.FC<Props> = ({
               </g>
             ))}
             <path d="M -110 186 L -110 22 A 110 110 0 0 1 110 22 L 110 186 Z" fill={p.highlight} fillOpacity="0.18" stroke={p.highlight} strokeWidth="3.5" />
-            <rect x="-1080" y="135" width="700" height="52" fill={p.ink} fillOpacity="0.48" />
+            <rect x="-1180" y="135" width="700" height="52" fill={p.ink} fillOpacity="0.48" />
             <rect x="380" y="135" width="700" height="52" fill={p.ink} fillOpacity="0.48" />
             <PineSilhouette cx={-620} baseY={186} scale={1.35} fill={p.ink} opacity={0.72} />
             <PineSilhouette cx={-790} baseY={188} scale={1.15} fill={p.ink} opacity={0.54} />
@@ -350,8 +350,8 @@ const SvgSceneRendererImpl: React.FC<Props> = ({
       case "torch-beacon":
         return (
           <>
-            <path d="M -1080 285 L -820 45 L -590 160 L -360 15 L -160 155 L 155 148 L 395 22 L 640 152 L 860 55 L 1080 185 L 1080 720 L -1080 720 Z" fill={p.ink} fillOpacity="0.28" />
-            <path d="M -1080 325 L -740 145 L -460 225 L -215 110 L 0 205 L 220 115 L 510 218 L 780 132 L 1080 265 L 1080 720 L -1080 720 Z" fill={p.bg_primary} fillOpacity="0.82" />
+            <path d="M -1180 285 L -820 45 L -590 160 L -360 15 L -160 155 L 155 148 L 395 22 L 640 152 L 860 55 L 1180 185 L 1180 720 L -1180 720 Z" fill={p.ink} fillOpacity="0.28" />
+            <path d="M -1180 325 L -740 145 L -460 225 L -215 110 L 0 205 L 220 115 L 510 218 L 780 132 L 1180 265 L 1180 720 L -1180 720 Z" fill={p.bg_primary} fillOpacity="0.82" />
             {Array.from({ length: 17 }, (_, idx) => {
               const deg = -88 + idx * 11;
               const rad = ((deg - 90) * Math.PI) / 180;
@@ -402,8 +402,8 @@ const SvgSceneRendererImpl: React.FC<Props> = ({
             <path d="M 555 190 L 685 190 L 645 148 L 595 148 Z" fill={p.ink} fillOpacity="0.84" />
             <rect x="614" y="10" width="12" height="140" fill={p.highlight} />
             <path d="M 548 16 L 692 16 L 664 -74 L 576 -74 Z" fill={p.accent} fillOpacity="0.88" stroke={p.highlight} strokeWidth="3" />
-            <rect x="-1080" y="185" width="2160" height="535" fill={p.bg_primary} fillOpacity="0.72" />
-            <line x1="-1080" y1="185" x2="1080" y2="185" stroke={p.highlight} strokeWidth="2.5" strokeOpacity="0.45" />
+            <rect x="-1180" y="185" width="2360" height="535" fill={p.bg_primary} fillOpacity="0.72" />
+            <line x1="-1180" y1="185" x2="1080" y2="185" stroke={p.highlight} strokeWidth="2.5" strokeOpacity="0.45" />
             {[0, 1, 2].map((bi) => (
               <rect
                 key={bi}
@@ -445,8 +445,8 @@ const SvgSceneRendererImpl: React.FC<Props> = ({
       case "bronze-chimes":
         return (
           <>
-            <rect x="-1080" y="210" width="2160" height="510" fill={p.bg_primary} fillOpacity="0.62" />
-            <line x1="-1080" y1="210" x2="1080" y2="210" stroke={p.highlight} strokeWidth="2.2" strokeOpacity="0.42" />
+            <rect x="-1180" y="210" width="2360" height="510" fill={p.bg_primary} fillOpacity="0.62" />
+            <line x1="-1180" y1="210" x2="1080" y2="210" stroke={p.highlight} strokeWidth="2.2" strokeOpacity="0.42" />
             {[-790, 750].map((colx) => (
               <rect key={colx} x={colx} y="-380" width="42" height="590" fill={p.accent} fillOpacity="0.32" />
             ))}
@@ -492,15 +492,15 @@ const SvgSceneRendererImpl: React.FC<Props> = ({
           <>
             <circle cx="140" cy="-150" r="175" fill={p.highlight} fillOpacity="0.22" />
             <circle cx="140" cy="-150" r="126" fill={p.accent} fillOpacity="0.9" />
-            <path d="M -1080 185 L -840 -10 L -610 85 L -375 -75 L -165 48 L 65 -112 L 285 30 L 540 -78 L 795 36 L 1080 -35 L 1080 720 L -1080 720 Z" fill={p.ink} fillOpacity="0.24" />
-            <path d="M -1080 260 L -690 60 L -360 155 L -140 -35 L -10 -205 L 155 -20 L 425 130 L 745 20 L 1080 195 L 1080 720 L -1080 720 Z" fill={p.ink} fillOpacity="0.72" />
+            <path d="M -1180 185 L -840 -10 L -610 85 L -375 -75 L -165 48 L 65 -112 L 285 30 L 540 -78 L 795 36 L 1180 -35 L 1180 720 L -1180 720 Z" fill={p.ink} fillOpacity="0.24" />
+            <path d="M -1180 260 L -690 60 L -360 155 L -140 -35 L -10 -205 L 155 -20 L 425 130 L 745 20 L 1180 195 L 1180 720 L -1180 720 Z" fill={p.ink} fillOpacity="0.72" />
             <path d="M -10 -205 L 55 -68 L -62 -22 Z" fill={p.highlight} fillOpacity="0.54" />
             <path d="M -42 -192 Q -10 -216 22 -192 L 16 -184 L -36 -184 Z" fill={p.accent} />
             <rect x="-30" y="-184" width="40" height="16" fill={p.ink} />
-            <path d="M -1080 128 Q -780 62 -460 118 T 140 104 T 740 126 T 1080 102 L 1080 720 L -1080 720 Z" fill={p.bg_primary} fillOpacity="0.76" />
-            <path d="M -1080 165 Q -720 112 -360 154 T 340 144 T 1080 158" fill="none" stroke={p.highlight} strokeWidth="4.2" strokeOpacity="0.68" />
-            <path d="M -1080 225 Q -620 175 -220 218 T 520 205 T 1080 220 L 1080 720 L -1080 720 Z" fill={p.ink} fillOpacity="0.16" />
-            <polygon points="-1080,340 -680,175 -560,340" fill={p.ink} fillOpacity="0.86" />
+            <path d="M -1180 128 Q -780 62 -460 118 T 140 104 T 740 126 T 1180 102 L 1180 720 L -1180 720 Z" fill={p.bg_primary} fillOpacity="0.76" />
+            <path d="M -1180 165 Q -720 112 -360 154 T 340 144 T 1180 158" fill="none" stroke={p.highlight} strokeWidth="4.2" strokeOpacity="0.68" />
+            <path d="M -1180 225 Q -620 175 -220 218 T 520 205 T 1180 220 L 1180 720 L -1180 720 Z" fill={p.ink} fillOpacity="0.16" />
+            <polygon points="-1180,340 -680,175 -560,340" fill={p.ink} fillOpacity="0.86" />
             <PineSilhouette cx={-710} baseY={190} scale={1.5} fill={p.ink} opacity={0.9} />
             {[
               [-295, -165], [-220, -205], [-355, -120], [-150, -172],
@@ -553,7 +553,7 @@ const SvgSceneRendererImpl: React.FC<Props> = ({
       case "guochao-pavilion":
         return (
           <>
-            <path d="M -1080 225 L -880 225 L -880 85 L -720 85 L -720 225 L 710 225 L 710 72 L 875 72 L 875 225 L 1080 225 L 1080 720 L -1080 720 Z" fill={p.ink} fillOpacity="0.18" />
+            <path d="M -1180 225 L -880 225 L -880 85 L -720 85 L -720 225 L 710 225 L 710 72 L 875 72 L 875 225 L 1180 225 L 1180 720 L -1180 720 Z" fill={p.ink} fillOpacity="0.18" />
             <ellipse cx="0" cy="-24" rx="410" ry="145" transform="rotate(-14)" fill="none" stroke={p.highlight} strokeWidth="3.2" strokeOpacity="0.7" />
             <ellipse cx="0" cy="-24" rx="368" ry="126" transform="rotate(16)" fill="none" stroke={p.accent} strokeWidth="2.6" strokeDasharray="16 9" strokeOpacity="0.74" />
             {[
@@ -571,7 +571,7 @@ const SvgSceneRendererImpl: React.FC<Props> = ({
             <path d="M -242 48 Q 0 12 242 48 L 214 78 L -214 78 Z" fill={p.accent} />
             <rect x="-166" y="78" width="332" height="106" fill={p.ink} fillOpacity="0.88" />
             <rect x="-46" y="108" width="92" height="76" rx="44" fill={p.highlight} fillOpacity="0.88" />
-            <path d="M -1080 218 Q -720 156 -360 202 T 360 194 T 1080 214 L 1080 720 L -1080 720 Z" fill={p.bg_primary} fillOpacity="0.72" />
+            <path d="M -1180 218 Q -720 156 -360 202 T 360 194 T 1180 214 L 1180 720 L -1180 720 Z" fill={p.bg_primary} fillOpacity="0.72" />
             <PineSilhouette cx={-510} baseY={224} scale={1.25} fill={p.ink} opacity={0.56} />
             <PineSilhouette cx={525} baseY={224} scale={1.22} fill={p.ink} opacity={0.56} />
           </>
@@ -580,8 +580,8 @@ const SvgSceneRendererImpl: React.FC<Props> = ({
       case "luding-bridge":
         return (
           <>
-            <polygon points="-1080,-360 -420,-245 -320,-185 -268,420 -1080,420" fill={p.ink} fillOpacity="0.9" />
-            <polygon points="1080,-360 420,-245 320,-185 268,420 1080,420" fill={p.ink} fillOpacity="0.9" />
+            <polygon points="-1180,-360 -420,-245 -320,-185 -268,420 -1180,420" fill={p.ink} fillOpacity="0.9" />
+            <polygon points="1080,-360 420,-245 320,-185 268,420 1180,420" fill={p.ink} fillOpacity="0.9" />
             <polygon points="-420,-245 -320,-185 -268,420 -485,420" fill={p.bg_primary} fillOpacity="0.52" />
             <polygon points="420,-245 320,-185 268,420 485,420" fill={p.bg_primary} fillOpacity="0.52" />
             <rect x="-415" y="-235" width="115" height="62" fill={p.bg_primary} stroke={p.ink} strokeWidth="3" />
@@ -619,9 +619,9 @@ const SvgSceneRendererImpl: React.FC<Props> = ({
         return (
           <>
             <circle cx="-180" cy="-185" r="115" fill={p.highlight} fillOpacity="0.3" />
-            <polygon points="-1080,320 -780,-95 -460,185 -195,-160 85,220 435,-125 760,165 1080,-45 1080,720 -1080,720" fill={p.ink} fillOpacity="0.38" />
-            <polygon points="-1080,380 -560,260 -195,-145 120,260 -1080,720" fill={p.ink} fillOpacity="0.7" />
-            <polygon points="-240,340 95,-235 580,340 1080,340 1080,720 -1080,720" fill={p.ink} fillOpacity="0.94" />
+            <polygon points="-1180,320 -780,-95 -460,185 -195,-160 85,220 435,-125 760,165 1180,-45 1180,720 -1180,720" fill={p.ink} fillOpacity="0.38" />
+            <polygon points="-1180,380 -560,260 -195,-145 120,260 -1180,720" fill={p.ink} fillOpacity="0.7" />
+            <polygon points="-240,340 95,-235 580,340 1180,340 1180,720 -1180,720" fill={p.ink} fillOpacity="0.94" />
             <polygon points="95,-235 195,340 580,340" fill={p.bg_primary} fillOpacity="0.76" />
             <polygon points="-195,-145 -110,260 120,260" fill={p.bg_primary} fillOpacity="0.6" />
             <line x1="95" y1="-235" x2="95" y2="-332" stroke={p.highlight} strokeWidth="5.5" />
@@ -669,7 +669,7 @@ const SvgSceneRendererImpl: React.FC<Props> = ({
             <path d="M -94 -258 C 45 -306 205 -196 395 -246 L 336 -22 C 165 32 18 -72 -142 -22 Z" fill={p.accent} stroke={p.highlight} strokeWidth="3.4" />
             <path d="M -115 -142 C 35 -182 185 -90 364 -136" fill="none" stroke={p.highlight} strokeWidth="5.5" strokeOpacity="0.65" />
             <polygon points={starPts} fill={p.highlight} />
-            <path d="M -1080 285 L -740 120 L -460 205 L -210 108 L 55 190 L 310 92 L 620 175 L 880 112 L 1080 215 L 1080 720 L -1080 720 Z" fill={p.ink} fillOpacity="0.84" />
+            <path d="M -1180 285 L -740 120 L -460 205 L -210 108 L 55 190 L 310 92 L 620 175 L 880 112 L 1180 215 L 1180 720 L -1180 720 Z" fill={p.ink} fillOpacity="0.84" />
             {[
               [-460, 212], [-395, 220], [315, 198], [385, 206], [450, 215],
             ].map(([px, py], idx) => (
@@ -709,8 +709,8 @@ const SvgSceneRendererImpl: React.FC<Props> = ({
                 <line x1="0" y1="72" x2="0" y2="114" stroke={p.highlight} strokeWidth="4" />
               </g>
             ))}
-            <path d="M -1080 235 L -1080 165 L -820 165 L -765 112 L -710 165 L -510 165 L -510 132 L -310 132 L -310 165 L -115 165 L -115 120 L 115 120 L 115 165 L 320 165 L 320 130 L 520 130 L 520 165 L 725 165 L 778 108 L 832 165 L 1080 165 L 1080 235 Z" fill={p.ink} fillOpacity="0.78" />
-            <rect x="-1080" y="235" width="2160" height="485" fill={`url(#waterReflect-${uid})`} />
+            <path d="M -1180 235 L -1180 165 L -820 165 L -765 112 L -710 165 L -510 165 L -510 132 L -310 132 L -310 165 L -115 165 L -115 120 L 115 120 L 115 165 L 320 165 L 320 130 L 520 130 L 520 165 L 725 165 L 778 108 L 832 165 L 1180 165 L 1180 235 Z" fill={p.ink} fillOpacity="0.78" />
+            <rect x="-1180" y="235" width="2360" height="485" fill={`url(#waterReflect-${uid})`} />
             {[260, 292, 330].map((ry) => (
               <line key={ry} x1="-420" y1={ry} x2="420" y2={ry} stroke={p.highlight} strokeWidth="2" strokeOpacity="0.32" strokeDasharray="48 26" />
             ))}
@@ -831,6 +831,11 @@ const SvgSceneRendererImpl: React.FC<Props> = ({
       {style === "cyber-guard" && (
         <>
           <rect width={w} height={h} fill={`url(#cyberGrid-${uid})`} />
+          <polygon
+            points={`0,${h * 0.73} ${w * 0.06},${h * 0.73} ${w * 0.06},${h * 0.63} ${w * 0.11},${h * 0.63} ${w * 0.11},${h * 0.7} ${w * 0.17},${h * 0.7} ${w * 0.17},${h * 0.58} ${w * 0.23},${h * 0.58} ${w * 0.23},${h * 0.72} ${w * 0.34},${h * 0.72} ${w * 0.34},${h * 0.65} ${w * 0.42},${h * 0.65} ${w * 0.42},${h * 0.73} ${w * 0.58},${h * 0.73} ${w * 0.58},${h * 0.64} ${w * 0.66},${h * 0.64} ${w * 0.66},${h * 0.72} ${w * 0.77},${h * 0.72} ${w * 0.77},${h * 0.57} ${w * 0.84},${h * 0.57} ${w * 0.84},${h * 0.69} ${w * 0.91},${h * 0.69} ${w * 0.91},${h * 0.61} ${w * 0.96},${h * 0.61} ${w * 0.96},${h * 0.73} ${w},${h * 0.73} ${w},${h} 0,${h}`}
+            fill={p.bg_primary}
+            fillOpacity="0.62"
+          />
           <line x1="0" y1={h * 0.73} x2={w} y2={h * 0.73} stroke={p.accent} strokeWidth="1.6" strokeOpacity="0.45" />
           {Array.from({ length: 17 }, (_, idx) => {
             const i = idx - 8;
@@ -847,6 +852,9 @@ const SvgSceneRendererImpl: React.FC<Props> = ({
               />
             );
           })}
+          {[0.78, 0.84, 0.91].map((row) => (
+            <line key={row} x1="0" y1={h * row} x2={w} y2={h * row} stroke={p.accent} strokeWidth="0.9" strokeOpacity="0.18" />
+          ))}
         </>
       )}
 
@@ -863,6 +871,11 @@ const SvgSceneRendererImpl: React.FC<Props> = ({
             fill={p.ink}
             fillOpacity="0.12"
           />
+          <path
+            d={`M 0 ${h * 0.82} Q ${w * 0.28} ${h * 0.72} ${w * 0.56} ${h * 0.8} T ${w} ${h * 0.76} L ${w} ${h} L 0 ${h} Z`}
+            fill={p.bg_primary}
+            fillOpacity="0.58"
+          />
         </>
       )}
 
@@ -876,10 +889,44 @@ const SvgSceneRendererImpl: React.FC<Props> = ({
 
       <rect width={w} height={h} fill={`url(#vignette-${uid})`} />
       {style === "woodblock" && (
-        <rect x="30" y="30" width={w - 60} height={h - 60} fill="none" stroke={p.ink} strokeWidth="3" strokeOpacity="0.34" />
+        <>
+          <rect x="30" y="30" width={w - 60} height={h - 60} fill="none" stroke={p.ink} strokeWidth="3.2" strokeOpacity="0.34" />
+          <rect x="40" y="40" width={w - 80} height={h - 80} fill="none" stroke={p.accent} strokeWidth="1.5" strokeOpacity="0.48" strokeDasharray="20 8" />
+        </>
+      )}
+      {style === "guochao" && (
+        <>
+          {[
+            [32, 32, 1, 1],
+            [w - 32, 32, -1, 1],
+            [32, h - 32, 1, -1],
+            [w - 32, h - 32, -1, -1],
+          ].map(([x0, y0, dx, dy], idx) => (
+            <path
+              key={idx}
+              d={`M ${x0} ${y0 + dy * 68} L ${x0} ${y0} L ${x0 + dx * 68} ${y0} M ${x0 + dx * 14} ${y0 + dy * 45} L ${x0 + dx * 14} ${y0 + dy * 14} L ${x0 + dx * 45} ${y0 + dy * 14}`}
+              fill="none"
+              stroke={p.highlight}
+              strokeWidth="2.2"
+              strokeOpacity="0.48"
+            />
+          ))}
+        </>
+      )}
+      {style === "cyber-guard" && (
+        <path
+          d={`M 32 86 L 32 32 L 108 32 M ${w - 108} 32 L ${w - 32} 32 L ${w - 32} 86 M 32 ${h - 86} L 32 ${h - 32} L 108 ${h - 32} M ${w - 108} ${h - 32} L ${w - 32} ${h - 32} L ${w - 32} ${h - 86}`}
+          fill="none"
+          stroke={p.accent}
+          strokeWidth="2.4"
+          strokeOpacity="0.56"
+        />
       )}
       {style === "ink-scroll" && (
-        <rect x="30" y="30" width={w - 60} height={h - 60} fill="none" stroke={p.accent} strokeWidth="1.5" strokeOpacity="0.38" />
+        <>
+          <rect x="30" y="30" width={w - 60} height={h - 60} fill="none" stroke={p.accent} strokeWidth="1.5" strokeOpacity="0.38" />
+          <rect x="38" y="38" width={w - 76} height={h - 76} fill="none" stroke={p.ink} strokeWidth="0.9" strokeOpacity="0.24" />
+        </>
       )}
     </svg>
   );
